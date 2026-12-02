@@ -6,7 +6,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/ryanyychen/home-k3s.git
+    repoURL: https://github.com/ryanyychen-home/k3s-server.git
     targetRevision: main
     path: charts/cloudflared
     helm:
