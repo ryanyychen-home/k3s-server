@@ -123,6 +123,8 @@ If the repository is a fork or the deployment branch is not `main`, change `repo
 
 ## Argo CD access
 
+For shared read-only access to this organization's private repositories, use the [GitHub App setup guide](docs/github-app-access.md) and [PowerShell setup script](scripts/Set-ArgoGitHubApp.ps1). One organization installation and Argo CD credential template cover matching HTTPS repository URLs, including future repositories.
+
 The wildcard Cloudflare Tunnel route sends `argocd.uuchen.dev` to Traefik, which matches the Argo CD Ingress. Protect this administrative hostname with a Cloudflare Access policy.
 
 Use the actual address advertised by the Traefik service:
