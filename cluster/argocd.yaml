@@ -19,7 +19,7 @@ spec:
           ingress:
             enabled: true
             ingressClassName: traefik
-            hostname: argocd.home.arpa
+            hostname: argocd.uuchen.dev
             path: /
             pathType: Prefix
             tls: false

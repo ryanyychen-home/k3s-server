@@ -18,7 +18,7 @@ The Argo CD chart version, values, and ingress are defined only in `cluster/argo
 
 ## Traefik on K3s
 
-K3s installs Traefik by default, so `install_traefik` is `false`. The Argo CD ingress uses the `traefik` ingress class and exposes `http://argocd.home.arpa`.
+K3s installs Traefik by default, so `install_traefik` is `false`. The Argo CD ingress uses the `traefik` ingress class and is published through Cloudflare Tunnel at `https://argocd.uuchen.dev`.
 
 Only set `install_traefik = true` if this K3s server was installed with `--disable=traefik`. Enabling it while the packaged K3s release exists will cause a Helm release-name conflict.
 
@@ -121,13 +121,9 @@ The kubeconfig's `clusters[].cluster.server` address must be the VM's reachable 
 
 If the repository is a fork or the deployment branch is not `main`, change `repository_url` and `repository_revision`. Keep `metadata.namespace` and `spec.destination.namespace` in `cluster/argocd.yaml` aligned with `argocd_namespace`.
 
-## Local DNS and access
+## Argo CD access
 
-Point `argocd.home.arpa` at the VM/node IP in the client machine's hosts file or local DNS. On Windows, add a line like this to `C:\Windows\System32\drivers\etc\hosts` from an elevated editor:
-
-```text
-192.168.1.50 argocd.home.arpa
-```
+The wildcard Cloudflare Tunnel route sends `argocd.uuchen.dev` to Traefik, which matches the Argo CD Ingress. Protect this administrative hostname with a Cloudflare Access policy.
 
 Use the actual address advertised by the Traefik service:
 
