@@ -1,0 +1,6 @@
+apiVersion: v2
+name: cloudflared
+description: Cloudflare Tunnel connector for routing public hostnames to Traefik
+type: application
+version: 0.1.0
+appVersion: "2026.11.2"

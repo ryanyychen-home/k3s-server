@@ -1,0 +1,20 @@
+replicaCount: 2
+
+nameOverride: ""
+fullnameOverride: ""
+
+image:
+  repository: cloudflare/cloudflared
+  tag: "2026.11.2"
+  pullPolicy: IfNotPresent
+
+tunnelTokenSecret:
+  name: cloudflared-tunnel-token
+  key: token
+
+resources:
+  requests:
+    cpu: 20m
+    memory: 64Mi
+  limits:
+    memory: 128Mi

@@ -22,6 +22,30 @@ K3s installs Traefik by default, so `install_traefik` is `false`. The Argo CD in
 
 Only set `install_traefik = true` if this K3s server was installed with `--disable=traefik`. Enabling it while the packaged K3s release exists will cause a Helm release-name conflict.
 
+## Public wildcard routing
+
+Cloudflare Tunnel sends `*.uuchen.dev` to the K3s Traefik service without opening inbound router ports. The apex `uuchen.dev` remains independent and can continue pointing at GitHub Pages.
+
+Create a remotely managed tunnel named `home-k3s` in the Cloudflare dashboard. Add one published application route with:
+
+```text
+Hostname:    *.uuchen.dev
+Service URL: http://traefik.kube-system.svc.cluster.local:80
+```
+
+Leave the HTTP Host Header override empty so Traefik receives the original hostname. Cloudflare terminates public HTTPS; traffic from `cloudflared` to Traefik stays inside the cluster.
+
+Copy only the tunnel token, then store it in the cluster instead of this repository:
+
+```powershell
+kubectl --kubeconfig "$HOME\.kube\home-k3s.yaml" create namespace cloudflare --dry-run=client -o yaml | kubectl --kubeconfig "$HOME\.kube\home-k3s.yaml" apply -f -
+$TunnelToken = Read-Host 'Cloudflare tunnel token'
+kubectl --kubeconfig "$HOME\.kube\home-k3s.yaml" -n cloudflare create secret generic cloudflared-tunnel-token --from-literal="token=$TunnelToken" --dry-run=client -o yaml | kubectl --kubeconfig "$HOME\.kube\home-k3s.yaml" apply -f -
+Remove-Variable TunnelToken
+```
+
+[`cluster/cloudflared.yaml`](cluster/cloudflared.yaml) installs the local [`charts/cloudflared`](charts/cloudflared) Helm chart after it is committed and pushed. Each public workload still needs an Ingress with a unique hostname such as `portfolio.uuchen.dev`; Traefik returns `404` for hostnames with no matching route.
+
 ## Prerequisites
 
 - Terraform 1.6+
