@@ -11,6 +11,7 @@
 | Platform / app roots | `cluster/`, `apps/` |
 | Existing Cloudflare tunnel | `k3s-server`, ID `4c57fa4e-69ac-4283-852d-31b4f6139ffb` |
 | Connector | One replica on OVH Cloud |
+| Connector manifest | `manifests/cloudflared/deployment.yaml` |
 | Tunnel Secret | `cloudflare/cloudflared-tunnel-token`, key `token` |
 
 ## Deployments and management

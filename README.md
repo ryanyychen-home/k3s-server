@@ -11,7 +11,6 @@ Argo CD then manages platform components and applications from Git.
 | `cluster/` | Argo CD, Cloudflare Tunnel, and Traefik configuration Applications |
 | `manifests/` | Platform resources managed by those Applications |
 | `terraform/` | Production bootstrap configuration and isolated local state |
-| `charts/cloudflared/` | Shared Cloudflare connector chart |
 | `templates/` | Starting points for workload and Helm Applications |
 | `scripts/` | Management helpers |
 

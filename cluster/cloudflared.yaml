@@ -8,14 +8,7 @@ spec:
   source:
     repoURL: https://github.com/ryanyychen-home/k3s-server.git
     targetRevision: main
-    path: charts/cloudflared
-    helm:
-      releaseName: cloudflared
-      valuesObject:
-        fullnameOverride: cloudflared
-        replicaCount: 1
-        tunnelTokenSecret:
-          name: cloudflared-tunnel-token
+    path: manifests/cloudflared
   destination:
     server: https://kubernetes.default.svc
     namespace: cloudflare
