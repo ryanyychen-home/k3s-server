@@ -25,6 +25,12 @@ Keep management SSH available while blocking public access to the Kubernetes
 API, kubelet, and overlay ports. Preserve required pod/service networking and
 outbound connectivity. Use Tailscale or an SSH tunnel for cluster management.
 
+The bundled Traefik service is configured as `ClusterIP` by
+`manifests/traefik/helmchartconfig.yaml`, managed by the `traefik-config`
+Application. This avoids public host-port listeners; the Cloudflare connector
+reaches Traefik through its internal service. Apply this configuration during
+bootstrap before creating public application routes.
+
 For SSH forwarding, keep local port 16443 forwarded to `127.0.0.1:6443` on the
 VPS. Securely copy its kubeconfig to `~/.kube/ovhcloud.yaml`, set the server to
 `https://127.0.0.1:16443`, and rename its context to `ovhcloud`. Keep forwarding
