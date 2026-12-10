@@ -81,8 +81,8 @@ kubectl --kubeconfig ~/.kube/ovhcloud.yaml --context ovhcloud -n argocd port-for
 
 Terraform creates the Argo CD namespace and initial Helm release, then installs
 the `apps` and `cluster` root Applications after the CRDs exist. The production
-[`cluster/argocd.yaml`](cluster/argocd.yaml) Application supplies the initial chart version and values
-and becomes the long-term owner of that release. Terraform ignores subsequent
+[`cluster/argocd.yaml`](cluster/argocd.yaml) Application supplies the initial
+chart version and values and becomes the long-term owner of that release. Terraform ignores subsequent
 changes to that bootstrap release so it does not undo Argo CD's configuration.
 
 K3s manages Traefik itself. Argo CD manages its HelmChartConfig rather than
@@ -92,8 +92,9 @@ Application manifests.
 
 ## Validation
 
-CI runs Terraform formatting and validation for the production root. It does not apply infrastructure. Application image builds and
-publishing belong to each workload repository.
+CI runs Terraform formatting and validation for the production root. It does
+not apply infrastructure. Application image builds and publishing belong to
+each workload repository.
 
 From `terraform/`, run `terraform fmt -check`,
 `terraform validate`, and review `terraform plan` before a bootstrap change.

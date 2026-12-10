@@ -3,16 +3,8 @@ name: Terraform
 on:
   workflow_dispatch:
   pull_request:
-    paths:
-      - "terraform/**"
-      - "cluster/**"
-      - ".github/workflows/terraform.yml"
   push:
     branches: [main]
-    paths:
-      - "terraform/**"
-      - "cluster/**"
-      - ".github/workflows/terraform.yml"
 
 permissions:
   contents: read
