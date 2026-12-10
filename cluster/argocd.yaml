@@ -12,6 +12,14 @@ spec:
     helm:
       releaseName: argocd
       valuesObject:
+        # This cluster uses local admin login and ordinary Application manifests.
+        # Re-enable these components before configuring SSO, ApplicationSets, or alerts.
+        dex:
+          enabled: false
+        applicationSet:
+          replicas: 0
+        notifications:
+          enabled: false
         configs:
           params:
             server.insecure: true

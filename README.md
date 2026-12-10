@@ -16,6 +16,8 @@ This repository bootstraps Argo CD into a local K3s cluster with Terraform, then
 
 The Argo CD chart version, values, and ingress are defined only in `cluster/argocd.yaml`. Terraform reads that file for the first installation, avoiding two copies of the configuration.
 
+To reduce idle memory use, this cluster disables Argo CD's Dex, ApplicationSet controller, and notifications controller. Local admin login, the web UI, and automatic deployment through ordinary `Application` manifests remain available. Before adding SSO through Dex, `ApplicationSet` resources, or Argo CD notification subscriptions, re-enable the corresponding component in `cluster/argocd.yaml`.
+
 ## Traefik on K3s
 
 K3s installs Traefik by default, so `install_traefik` is `false`. The Argo CD ingress uses the `traefik` ingress class and is published through Cloudflare Tunnel at `https://argocd.uuchen.dev`.
