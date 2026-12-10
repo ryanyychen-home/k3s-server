@@ -13,6 +13,8 @@ spec:
       releaseName: cloudflared
       valuesObject:
         fullnameOverride: cloudflared
+        # The existing tunnel now connects through OVH Cloud.
+        replicaCount: 0
   destination:
     server: https://kubernetes.default.svc
     namespace: cloudflare
