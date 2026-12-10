@@ -9,18 +9,6 @@ spec:
     repoURL: https://github.com/ryanyychen-home/mahjong-tracker.git
     targetRevision: main
     path: .
-    kustomize:
-      replicas:
-        - name: mahjong-tracker
-          count: 0
-      patches:
-        - target:
-            kind: CronJob
-            name: mahjong-backup
-          patch: |-
-            - op: add
-              path: /spec/suspend
-              value: true
   destination:
     server: https://kubernetes.default.svc
     namespace: mahjong-tracker
