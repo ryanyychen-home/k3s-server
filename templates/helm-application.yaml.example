@@ -1,4 +1,4 @@
-# Rename this file to a .yaml file and customize it for a cluster Helm chart.
+# Copy into environments/ovhcloud/cluster/ as a .yaml file, then customize it.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:

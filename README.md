@@ -1,178 +1,103 @@
-# home-k3s
+# K3s server
 
-Production now runs in the [OVH Cloud environment](environments/ovhcloud/README.md).
-Use `environments/ovhcloud/apps/` for new production Application manifests and
-`~/.kube/ovhcloud.yaml` for management. The existing Cloudflare tunnel
-`k3s-server` and public hostnames are unchanged. Desktop Mahjong and its tunnel
-connector are stopped; its storage is retained for recovery.
+GitOps configuration for the OVH Cloud server. Terraform bootstraps Argo CD;
+Argo CD then manages platform components and applications from Git.
 
-The top-level `terraform/`, `cluster/`, and `apps/` directories below describe
-the retained desktop cluster. Do not enable its tunnel or Mahjong writer while
-OVH Cloud is serving production.
+## Repository layout
 
-This repository bootstraps Argo CD into a local K3s cluster with Terraform, then separates platform software from application repositories:
+| Path | Purpose |
+| --- | --- |
+| `environments/ovhcloud/apps/` | Production Application manifests pointing at workload repositories |
+| `environments/ovhcloud/cluster/` | Argo CD, Cloudflare Tunnel, and Traefik configuration Applications |
+| `environments/ovhcloud/manifests/` | Platform resources managed by those Applications |
+| `environments/ovhcloud/terraform/` | Production bootstrap configuration and isolated local state |
+| `charts/cloudflared/` | Shared Cloudflare connector chart |
+| `templates/` | Starting points for workload and Helm Applications |
+| `scripts/` | Management helpers |
+| `terraform/`, `cluster/`, `apps/` | Retired desktop configuration retained for recovery |
 
-- [`cluster/`](cluster) contains Argo CD Applications that install Helm charts for cluster-level components.
-- [`apps/`](apps) contains Argo CD Applications that point to external workload repositories.
+See the [OVH Cloud operations guide](environments/ovhcloud/README.md) for server
+access, Terraform state, and backups. The [desktop retirement notes](docs/desktop-retirement.md)
+explain the retained configuration.
 
-## How ownership works
+## Deploy an application
 
-1. Terraform creates the `argocd` namespace and performs the first `argo-cd` Helm install, including its CRDs.
-2. A dependent `argocd-apps` Helm release creates separate `cluster` and `apps` root Applications after those CRDs exist.
-3. The `cluster` root discovers [`cluster/argocd.yaml`](cluster/argocd.yaml) and other Helm-backed platform components.
-4. The `apps` root discovers external-repository definitions such as [`apps/portfolio.yaml`](apps/portfolio.yaml).
-5. The Argo CD child Application renders the same chart and values and becomes the long-term reconciler for Argo CD.
-6. Terraform keeps the bootstrap release in state but ignores later release changes, so a Git-managed chart/version change is not reverted by a later `terraform apply`.
+1. Put Kubernetes manifests in the application's own repository. The workload
+   owns its Deployment, Service, Ingress, storage, and image digest.
+2. Copy [`templates/application.yaml.example`](templates/application.yaml.example)
+   to `environments/ovhcloud/apps/<app-name>.yaml`.
+3. Set the Application name, repository URL, manifest path, and destination
+   namespace. Install any required Secrets in that namespace before startup.
+4. Give the workload's Ingress a hostname under `uuchen.dev`, using the
+   `traefik` ingress class, then commit and push to `main`.
 
-The Argo CD chart version, values, and ingress are defined only in `cluster/argocd.yaml`. Terraform reads that file for the first installation, avoiding two copies of the configuration.
+Argo CD discovers the Application automatically. For platform Helm charts,
+copy [`templates/helm-application.yaml.example`](templates/helm-application.yaml.example)
+into `environments/ovhcloud/cluster/` instead.
 
-To reduce idle memory use, this cluster disables Argo CD's Dex, ApplicationSet controller, and notifications controller. Local admin login, the web UI, and automatic deployment through ordinary `Application` manifests remain available. Before adding SSO through Dex, `ApplicationSet` resources, or Argo CD notification subscriptions, re-enable the corresponding component in `cluster/argocd.yaml`.
+For private organization repositories, use the existing read-only GitHub App
+integration. See [GitHub App access](docs/github-app-access.md) for setup or rotation.
 
-## Traefik on K3s
+## Traffic and access
 
-K3s installs Traefik by default, so `install_traefik` is `false`. The Argo CD ingress uses the `traefik` ingress class and is published through Cloudflare Tunnel at `https://argocd.uuchen.dev`.
+| Site | URL |
+| --- | --- |
+| Argo CD | https://argocd.uuchen.dev |
+| Landing | https://landing.uuchen.dev |
+| Mahjong Tracker | https://mahjong.uuchen.dev |
 
-Only set `install_traefik = true` if this K3s server was installed with `--disable=traefik`. Enabling it while the packaged K3s release exists will cause a Helm release-name conflict.
+The existing Cloudflare tunnel `k3s-server` routes `*.uuchen.dev` to
+`http://traefik.kube-system.svc.cluster.local:80`. New applications normally
+need only an Ingress; the wildcard route and DNS already exist. Leave the
+HTTP Host Header override empty so Traefik can match each hostname.
 
-## Public wildcard routing
+Cloudflare terminates HTTPS. Traefik is internal (`ClusterIP`), and its
+configuration is managed by the K3s HelmChartConfig. Argo CD is protected by
+Cloudflare Access. The apex `uuchen.dev` is independent of this wildcard route.
 
-Cloudflare Tunnel sends `*.uuchen.dev` to the K3s Traefik service without opening inbound router ports. The apex `uuchen.dev` remains independent and can continue pointing at GitHub Pages.
+## Manage and verify production
 
-Create a remotely managed tunnel named `home-k3s` in the Cloudflare dashboard. Add one published application route with:
-
-```text
-Hostname:    *.uuchen.dev
-Service URL: http://traefik.kube-system.svc.cluster.local:80
-```
-
-Leave the HTTP Host Header override empty so Traefik receives the original hostname. Cloudflare terminates public HTTPS; traffic from `cloudflared` to Traefik stays inside the cluster.
-
-Copy only the tunnel token, then store it in the cluster instead of this repository:
-
-```powershell
-kubectl --kubeconfig "$HOME\.kube\home-k3s.yaml" create namespace cloudflare --dry-run=client -o yaml | kubectl --kubeconfig "$HOME\.kube\home-k3s.yaml" apply -f -
-$TunnelToken = Read-Host 'Cloudflare tunnel token'
-kubectl --kubeconfig "$HOME\.kube\home-k3s.yaml" -n cloudflare create secret generic cloudflared-tunnel-token --from-literal="token=$TunnelToken" --dry-run=client -o yaml | kubectl --kubeconfig "$HOME\.kube\home-k3s.yaml" apply -f -
-Remove-Variable TunnelToken
-```
-
-[`cluster/cloudflared.yaml`](cluster/cloudflared.yaml) installs the local [`charts/cloudflared`](charts/cloudflared) Helm chart after it is committed and pushed. Each public workload still needs an Ingress with a unique hostname such as `portfolio.uuchen.dev`; Traefik returns `404` for hostnames with no matching route.
-
-## Prerequisites
-
-- Terraform 1.6+
-- A working kubeconfig for the K3s cluster
-- Network access to the Argo and, when enabled, Traefik Helm repositories
-- This repository pushed to the URL and revision configured in `terraform.tfvars`
-
-The Windows PC and Mac are both management clients. The K3s server runs only in the Ubuntu VM on the PC. On each client, the default provider configuration expects a local copy of the remote cluster kubeconfig at `~/.kube/home-k3s.yaml`. Keep those copies outside this repository.
-
-First confirm the Ubuntu VM has a LAN address reachable from both clients and that this address is present in the API server certificate. Use the same LAN address in both kubeconfig copies.
-
-### macOS client
-
-Copy the kubeconfig without making the source file world-readable:
+Keep the SSH forward running in a separate terminal:
 
 ```sh
-mkdir -p ~/.kube
-umask 077
-ssh <ubuntu-user>@<VM_LAN_IP> 'sudo cat /etc/rancher/k3s/k3s.yaml' \
-  > ~/.kube/home-k3s.yaml
-chmod 600 ~/.kube/home-k3s.yaml
-yq -i '.clusters[].cluster.server = "https://<VM_LAN_IP>:6443"' \
-  ~/.kube/home-k3s.yaml
-kubectl --kubeconfig ~/.kube/home-k3s.yaml get nodes
+ssh -N -L 127.0.0.1:16443:127.0.0.1:6443 ovhcloud
 ```
 
-### Windows PowerShell client
-
-Open PowerShell and stage a mode-`0600` copy in the Ubuntu user's home directory so that `scp` can read it:
-
-```powershell
-$VmLanIp = '<VM_LAN_IP>'
-$UbuntuUser = '<ubuntu-user>'
-$Remote = "${UbuntuUser}@${VmLanIp}"
-$KubeDir = Join-Path $HOME '.kube'
-$Kubeconfig = Join-Path $KubeDir 'home-k3s.yaml'
-
-New-Item -ItemType Directory -Force -Path $KubeDir | Out-Null
-ssh -t $Remote 'sudo install -m 600 -o "$USER" -g "$(id -gn)" /etc/rancher/k3s/k3s.yaml "$HOME/k3s.yaml.export"'
-scp "${Remote}:k3s.yaml.export" $Kubeconfig
-ssh $Remote 'rm -f "$HOME/k3s.yaml.export"'
-
-kubectl --kubeconfig $Kubeconfig config set-cluster default --server="https://${VmLanIp}:6443"
-kubectl --kubeconfig $Kubeconfig config view --minify -o jsonpath='{.clusters[0].cluster.server}'
-Write-Output ''
-kubectl --kubeconfig $Kubeconfig get nodes
-```
-
-Replace the placeholders on each client. The macOS `yq` expression and Windows `kubectl config set-cluster` command change only the cluster's `server` value; the embedded CA and client credentials remain intact. Do not forward TCP 6443 through the internet router.
-
-## Bootstrap
-
-Do not run `terraform apply` from both clients while using separate local state files. Before alternating between Windows and macOS, configure one shared remote backend with state locking. The backend state may contain sensitive values and must not be committed to Git.
+Then use the production kubeconfig and context explicitly:
 
 ```sh
-cd terraform
-cp terraform.tfvars.example terraform.tfvars
-terraform init
-terraform fmt -check
-terraform validate
-terraform plan
-terraform apply
+kubectl --kubeconfig ~/.kube/ovhcloud.yaml --context ovhcloud get nodes
+kubectl --kubeconfig ~/.kube/ovhcloud.yaml --context ovhcloud -n argocd get applications
+kubectl --kubeconfig ~/.kube/ovhcloud.yaml --context ovhcloud get pods -A
 ```
 
-Terraform on both clients uses the same per-user path:
-
-```hcl
-kubeconfig_path = "~/.kube/home-k3s.yaml"
-kube_context    = "default"
-```
-
-The kubeconfig's `clusters[].cluster.server` address must be the VM's reachable LAN or Tailscale address, not `127.0.0.1` inside the VM.
-
-If the repository is a fork or the deployment branch is not `main`, change `repository_url` and `repository_revision`. Keep `metadata.namespace` and `spec.destination.namespace` in `cluster/argocd.yaml` aligned with `argocd_namespace`.
-
-## Argo CD access
-
-For shared read-only access to this organization's private repositories, use the [GitHub App setup guide](docs/github-app-access.md) and [PowerShell setup script](scripts/Set-ArgoGitHubApp.ps1). One organization installation and Argo CD credential template cover matching HTTPS repository URLs, including future repositories.
-
-The wildcard Cloudflare Tunnel route sends `argocd.uuchen.dev` to Traefik, which matches the Argo CD Ingress. Protect this administrative hostname with a Cloudflare Access policy.
-
-Use the actual address advertised by the Traefik service:
+Applications should reach `Synced / Healthy`. For Argo CD access over the SSH
+connection, port-forward its Service and open `http://localhost:8080`:
 
 ```sh
-kubectl -n kube-system get service traefik
-kubectl -n argocd get ingress
+kubectl --kubeconfig ~/.kube/ovhcloud.yaml --context ovhcloud -n argocd port-forward service/argocd-server 8080:80
 ```
 
-For access without DNS, use a port-forward:
+## Bootstrap ownership
 
-```sh
-kubectl -n argocd port-forward service/argocd-server 8080:80
-```
+Terraform creates the Argo CD namespace and initial Helm release, then installs
+the `apps` and `cluster` root Applications after the CRDs exist. The production
+[`cluster/argocd.yaml`](environments/ovhcloud/cluster/argocd.yaml) Application supplies the initial chart version and values
+and becomes the long-term owner of that release. Terraform ignores subsequent
+changes to that bootstrap release so it does not undo Argo CD's configuration.
 
-Then open `http://localhost:8080`.
+K3s manages Traefik itself. Argo CD manages its HelmChartConfig rather than
+installing a second Traefik release. Dex, ApplicationSets, and notifications
+are disabled because this server uses local Argo CD login and ordinary
+Application manifests.
 
-The initial admin password is stored in the cluster:
+## Validation
 
-```sh
-kubectl -n argocd get secret argocd-initial-admin-secret \
-  -o jsonpath='{.data.password}' | base64 --decode; echo
-```
+CI runs Terraform formatting and validation for both production and the retained
+desktop root. It does not apply infrastructure. Application image builds and
+publishing belong to each workload repository.
 
-## Verify the handoff
-
-```sh
-kubectl -n argocd get applications
-kubectl -n argocd get application argocd \
-  -o jsonpath='{.status.sync.status}{" / "}{.status.health.status}{"\n"}'
-kubectl -n argocd get application apps \
-  -o jsonpath='{.status.sync.status}{" / "}{.status.health.status}{"\n"}'
-kubectl -n argocd get application cluster \
-  -o jsonpath='{.status.sync.status}{" / "}{.status.health.status}{"\n"}'
-```
-
-All should converge to `Synced / Healthy`. Subsequent Argo CD upgrades are made by changing `spec.source.targetRevision` in `cluster/argocd.yaml` and pushing the commit.
-
-The existing [`apps/portfolio.yaml`](apps/portfolio.yaml) points at the portfolio source repository. It will not become healthy until that repository contains Kubernetes manifests at the configured path. Use [`apps/application.yaml.example`](apps/application.yaml.example) for more external workloads and [`cluster/helm-application.yaml.example`](cluster/helm-application.yaml.example) for cluster Helm charts.
+From `environments/ovhcloud/terraform/`, run `terraform fmt -check`,
+`terraform validate`, and review `terraform plan` before a bootstrap change.
+Keep state files, kubeconfigs, private keys, tunnel tokens, and real `.tfvars`
+files outside Git.

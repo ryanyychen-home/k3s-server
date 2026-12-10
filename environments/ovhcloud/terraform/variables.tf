@@ -5,9 +5,9 @@ variable "kubeconfig_path" {
 }
 
 variable "kube_context" {
-  description = "Optional kubeconfig context for the OVH Cloud cluster."
+  description = "Kubeconfig context for the OVH Cloud cluster."
   type        = string
-  default     = null
+  default     = "ovhcloud"
 }
 
 variable "argocd_namespace" {

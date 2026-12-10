@@ -2,7 +2,8 @@ param(
     [Parameter(Mandatory)][ValidatePattern('^\d+$')][string]$AppId,
     [Parameter(Mandatory)][ValidatePattern('^\d+$')][string]$InstallationId,
     [Parameter(Mandatory)][string]$PrivateKeyPath,
-    [string]$Kubeconfig = (Join-Path $HOME '.kube/home-k3s.yaml')
+    [string]$Kubeconfig = (Join-Path $HOME '.kube/ovhcloud.yaml'),
+    [string]$KubeContext = 'ovhcloud'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -40,7 +41,7 @@ try {
     $credentialSecret.Remove('stringData')
     $credentialSecret['data'] = $encodedData
     $credentialSecret | ConvertTo-Json -Depth 6 -Compress |
-        kubectl --kubeconfig $Kubeconfig apply --server-side --field-manager=argocd-github-setup -f -
+        kubectl --kubeconfig $Kubeconfig --context $KubeContext apply --server-side --field-manager=argocd-github-setup -f -
     if ($LASTEXITCODE -ne 0) { throw 'Could not install the Argo CD repository credential template.' }
     Write-Host 'Organization repository credentials installed. Use HTTPS GitHub URLs in Argo CD Applications.'
 } finally {

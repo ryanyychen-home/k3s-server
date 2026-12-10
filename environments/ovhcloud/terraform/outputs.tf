@@ -1,5 +1,5 @@
 output "argocd_url" {
-  description = "OVH Cloud Argo CD URL, after configuring the dedicated Cloudflare Tunnel."
+  description = "Argo CD URL served by OVH Cloud through the existing k3s-server Cloudflare Tunnel."
   value       = "https://${local.argocd_application.spec.source.helm.valuesObject.server.ingress.hostname}"
 }
 

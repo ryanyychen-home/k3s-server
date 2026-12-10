@@ -19,14 +19,14 @@ Use an organization-owned GitHub App and a single Argo CD repository credential 
 From the `k3s-server` directory, run:
 
 ```powershell
-./scripts/Set-ArgoGitHubApp.ps1 -AppId YOUR_APP_ID -InstallationId YOUR_INSTALLATION_ID -PrivateKeyPath 'C:/path/to/downloaded.private-key.pem'
+./scripts/Set-ArgoGitHubApp.ps1 -AppId YOUR_APP_ID -InstallationId YOUR_INSTALLATION_ID -PrivateKeyPath 'C:/path/to/downloaded.private-key.pem' -Kubeconfig "$HOME/.kube/ovhcloud.yaml" -KubeContext ovhcloud
 ```
 
-The script reads the PEM locally and applies an `argocd` Secret labeled `argocd.argoproj.io/secret-type: repo-creds`. Its URL prefix is `https://github.com/ryanyychen-home/`, so Argo CD reuses it for matching repository URLs. The private key stays outside Git. The template grants repository authentication, not Kubernetes permissions or automatic creation of Argo CD Applications.
+The script defaults to the OVH Cloud kubeconfig and context. Keep the SSH API forward running as described in the [operations guide](../environments/ovhcloud/README.md). It reads the PEM locally and applies an `argocd` Secret labeled `argocd.argoproj.io/secret-type: repo-creds`. Its URL prefix is `https://github.com/ryanyychen-home/`, so Argo CD reuses it for matching repository URLs. The private key stays outside Git. The template grants repository authentication, not Kubernetes permissions or automatic creation of Argo CD Applications.
 
-Use HTTPS repository URLs, such as `https://github.com/ryanyychen-home/mahjong-tracker.git`. A matching repository-specific credential takes precedence over the template; remove obsolete repository-specific credentials after verifying the new integration. The earlier `mahjong-tracker-repository` Secret contains an unused SSH key whose registration was rejected and is unnecessary with this App.
+Use HTTPS repository URLs, such as `https://github.com/ryanyychen-home/mahjong-tracker.git`. A matching repository-specific credential takes precedence over the template; inspect existing credentials before removing an obsolete one.
 
-Commit and push `apps/mahjong-tracker.yaml` to let the existing apps root discover it. Check that the application reaches Synced / Healthy. The mahjong app separately requires `mahjong-admin` in namespace `mahjong-tracker`, with a `password` key containing at least 12 characters.
+Production Applications belong in `environments/ovhcloud/apps/`; start with the [workload template](../templates/application.yaml.example). Commit and push the manifest, then check that the application reaches Synced / Healthy. Mahjong is already configured in `environments/ovhcloud/apps/mahjong-tracker.yaml` and separately requires `mahjong-admin` in namespace `mahjong-tracker`, with a `password` key containing at least 12 characters.
 
 ## Maintenance
 

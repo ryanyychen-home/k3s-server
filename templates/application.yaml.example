@@ -1,4 +1,4 @@
-# Rename this file to a .yaml file and customize it for a workload repository.
+# Copy into environments/ovhcloud/apps/ as a .yaml file, then customize it.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -7,9 +7,9 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/ryanyychen/workload-repository.git
+    repoURL: https://github.com/ryanyychen-home/workload-repository.git
     targetRevision: main
-    path: kubernetes
+    path: k8s
   destination:
     server: https://kubernetes.default.svc
     namespace: workload-namespace
