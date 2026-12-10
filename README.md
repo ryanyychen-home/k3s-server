@@ -1,8 +1,14 @@
 # home-k3s
 
-For a separate cloud server alongside the desktop cluster, see the
-[OVH Cloud environment](environments/ovhcloud/README.md). Its Terraform state,
-Argo CD roots, hostnames, and Cloudflare Tunnel are isolated from production.
+Production now runs in the [OVH Cloud environment](environments/ovhcloud/README.md).
+Use `environments/ovhcloud/apps/` for new production Application manifests and
+`~/.kube/ovhcloud.yaml` for management. The existing Cloudflare tunnel
+`k3s-server` and public hostnames are unchanged. Desktop Mahjong and its tunnel
+connector are stopped; its storage is retained for recovery.
+
+The top-level `terraform/`, `cluster/`, and `apps/` directories below describe
+the retained desktop cluster. Do not enable its tunnel or Mahjong writer while
+OVH Cloud is serving production.
 
 This repository bootstraps Argo CD into a local K3s cluster with Terraform, then separates platform software from application repositories:
 

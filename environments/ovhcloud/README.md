@@ -1,72 +1,58 @@
-# OVH Cloud cluster
+# OVH Cloud production cluster
 
-This independent K3s cluster leaves the desktop cluster on the existing
-top-level `terraform/`, `cluster/`, and `apps/` configuration.
+Production moved from the desktop to OVH Cloud on December 10, 2026 (UTC).
 
-| Setting           | Desktop                    | OVH Cloud                          |
-| ----------------- | -------------------------- | ---------------------------------- |
-| Terraform root    | `terraform/`               | `environments/ovhcloud/terraform/` |
-| Terraform state   | HCP workspace `home-k3s`   | Local `ovhcloud.tfstate`           |
-| Local kubeconfig  | `~/.kube/home-k3s.yaml`    | `~/.kube/ovhcloud.yaml`            |
-| Platform root     | `cluster/`                 | `environments/ovhcloud/cluster/`   |
-| Application root  | `apps/`                    | `environments/ovhcloud/apps/`      |
-| Argo CD hostname  | `argocd.uuchen.dev`        | `argocd-ovhcloud.uuchen.dev`       |
-| Landing hostname  | `landing.uuchen.dev`       | `landing-ovhcloud.uuchen.dev`      |
-| Cloudflare Tunnel | Existing home tunnel       | New `ovhcloud` tunnel              |
-| Tunnel Secret     | `cloudflared-tunnel-token` | `cloudflared-ovhcloud-token`       |
+| Setting | Value |
+| --- | --- |
+| VPS | `15.204.83.248`, Ubuntu, SSH user `ubuntu` |
+| SSH alias / node | `ovhcloud` |
+| Terraform root | `environments/ovhcloud/terraform/` |
+| Terraform state | Local `ovhcloud.tfstate`, excluded from Git |
+| Kubeconfig / context | `~/.kube/ovhcloud.yaml` / `ovhcloud` |
+| Platform / app roots | `environments/ovhcloud/cluster/`, `environments/ovhcloud/apps/` |
+| Argo CD | `https://argocd.uuchen.dev` |
+| Landing | `https://landing.uuchen.dev` |
+| Mahjong | `https://mahjong.uuchen.dev` |
+| Existing Cloudflare tunnel | `k3s-server`, ID `4c57fa4e-69ac-4283-852d-31b4f6139ffb` |
+| Connector | One replica on OVH Cloud; zero on desktop |
+| Tunnel Secret | `cloudflare/cloudflared-tunnel-token`, key `token` |
 
-## Server and credentials
+## Deployment and management
 
-Use Ubuntu Server, a dedicated SSH key, and a unique node name `ovhcloud`.
-Install a standalone K3s server with its bundled Traefik and containerd. Do not
-join the desktop cluster or copy its K3s node token.
+Add ordinary Application manifests under this environment's `apps/` directory
+and push to main. Argo CD reconciles them on OVH Cloud. Application repositories
+continue to own their workloads and image digests. Do not add new production
+apps to the top-level desktop `apps/` directory.
 
-Keep management SSH available while blocking public access to the Kubernetes
-API, kubelet, and overlay ports. Preserve required pod/service networking and
-outbound connectivity. Use Tailscale or an SSH tunnel for cluster management.
+K3s runs as an enabled system service. Traefik is internal (`ClusterIP`), with
+its configuration managed by `cluster/traefik.yaml`. Its ingress status reports
+the internal service hostname so Argo CD can assess health without a public
+load balancer. Cloudflare reaches `http://traefik.kube-system.svc.cluster.local:80`.
+The existing `*.uuchen.dev` tunnel route and production DNS were preserved.
+Argo CD retains its existing Cloudflare Access policy and admin password.
 
-The bundled Traefik service is configured as `ClusterIP` by
-`manifests/traefik/helmchartconfig.yaml`, managed by the `traefik-config`
-Application. This avoids public host-port listeners; the Cloudflare connector
-reaches Traefik through its internal service. Apply this configuration during
-bootstrap before creating public application routes.
+The temporary `ovhcloud` tunnel and `landing-ovhcloud.uuchen.dev` route were used
+for initial verification; production uses the existing `k3s-server` tunnel.
+The temporary tunnel has no running connector after the move.
 
-For SSH forwarding, keep local port 16443 forwarded to `127.0.0.1:6443` on the
-VPS. Securely copy its kubeconfig to `~/.kube/ovhcloud.yaml`, set the server to
-`https://127.0.0.1:16443`, and rename its context to `ovhcloud`. Keep forwarding
-active for kubectl and Terraform. Never overwrite the desktop kubeconfig.
+Public Kubernetes API and web ports remain blocked. Manage through SSH:
 
-Install the read-only GitHub App credential template in the new `argocd`
-namespace using `scripts/Set-ArgoGitHubApp.ps1` with the OVH `-Kubeconfig`.
-Keep private keys, kubeconfigs, and tokens outside Git. Use the new cluster's
-own generated Argo CD admin credentials.
+```sh
+ssh -N -L 127.0.0.1:16443:127.0.0.1:6443 ovhcloud
+kubectl --kubeconfig ~/.kube/ovhcloud.yaml --context ovhcloud get nodes
+```
 
-## Cloudflare Tunnel
-
-Create a separate remotely managed tunnel `ovhcloud`, with these routes:
-
-- `argocd-ovhcloud.uuchen.dev` -> `http://traefik.kube-system.svc.cluster.local:80`
-- `landing-ovhcloud.uuchen.dev` -> `http://traefik.kube-system.svc.cluster.local:80`
-
-Leave the HTTP Host Header override empty. Do not add wildcard routes or change
-production DNS or the home tunnel. Protect OVH Cloud Argo CD hostname with
-Cloudflare Access before publishing it; port-forwarding is available meanwhile.
-
-In the new cluster's `cloudflare` namespace, create Secret
-`cloudflared-ovhcloud-token` with key `token`. Enter the token through a secure
-prompt and stdin, never in Git or command arguments. OVH Cloud uses one
-connector to reduce memory use.
+Keep SSH forwarding running in a separate terminal. The local kubeconfig uses
+`https://127.0.0.1:16443`; never overwrite the retained desktop kubeconfig.
+Keep credentials, private keys, tokens, state, and database copies outside Git.
 
 ## Terraform bootstrap
 
-OVH Cloud uses a fresh local state file `ovhcloud.tfstate` because HCP Terraform
-was unreachable during setup. It is excluded from Git. Back up this file
-securely and run Terraform only from this management computer until the state
-is migrated to a dedicated HCP workspace. Never copy the desktop state here or
-run this root from another computer with an independent state file.
-
-From `environments/ovhcloud/terraform/`, copy `terraform.tfvars.example` to
-`terraform.tfvars`, then run:
+Use only `environments/ovhcloud/terraform/` for this cluster. Its state is local
+because HCP Terraform was unreachable during bootstrap. Run from this management
+computer until migrating to a dedicated remote workspace; never initialize a
+second independent state for the same cluster. The desktop HCP workspace
+`home-k3s` remains separate.
 
 ```sh
 terraform init
@@ -76,20 +62,34 @@ terraform plan -out=ovhcloud.tfplan
 terraform apply ovhcloud.tfplan
 ```
 
-Before applying, confirm the kubeconfig identifies the OVH node and the plan
-only creates bootstrap resources. Argo CD then reconciles this environment's
-directories. The landing app reuses the existing image with a OVH Cloud
-Ingress hostname. Dex, ApplicationSets, and notifications remain disabled.
+The bootstrap state is also backed up securely at
+`C:/Users/Ryan/.kube/ovhcloud-bootstrap.tfstate`. Refresh that backup after any
+Terraform state changes.
 
-## Verification and cutover
+## Data and backups
 
-Verify the node is Ready, all OVH Cloud Applications are Synced/Healthy, OVH Cloud
-hostnames work, and production remains healthy on the desktop. Test deployments
-and a VPS reboot before committing to the new host.
+Mahjong uses the OVH Cloud `mahjong-data` and `mahjong-backups` PVCs. The desktop
+writer was stopped before creating a consistent SQLite backup. Restore integrity
+and every table's row count matched, including 19 players and 38 sessions.
+Backup history was copied, and a fresh OVH Cloud backup Job completed successfully.
+The existing admin credential was transferred securely.
 
-This configuration does not deploy Mahjong Tracker or copy production data.
-Test stateful workloads with a separate app and consistent database copy. A PVC
-does not migrate data. Keep off-server database backups. Later production
-cutover requires a final backup with writes paused, a verified restore, and an
-explicit routing change. Keep the desktop for rollback, accounting for new
-writes after cutover.
+The final database and backup archive are retained outside the server and Git at
+`C:/Users/Ryan/.kube/ovhcloud-migration/`, protected with the kubeconfig's ACL.
+The daily CronJob writes to the VPS backup PVC. These daily copies still share
+the VPS failure domain; the migration snapshot is the current off-server copy.
+Keep copying backups off-server as production data changes.
+
+## Desktop retirement and recovery
+
+The desktop tunnel has `replicaCount: 0`. Its Mahjong Application overrides the
+deployment to zero replicas and suspends backups. Both settings are committed,
+so Argo CD will not restart them accidentally. Desktop PVCs remain intact.
+The Hyper-V VM may be shut down once public checks pass. Retain its files until
+normal Argo CD login and Mahjong workflows have also been checked.
+
+Do not reconnect the desktop as a second active backend: its database becomes
+stale as soon as new writes reach OVH Cloud. A rollback requires pausing OVH
+writes, backing up and restoring the current OVH database to the desktop,
+verifying it, and then moving the existing tunnel connector back. Never start
+both independent database writers behind the same tunnel.
