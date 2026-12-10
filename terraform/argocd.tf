@@ -9,7 +9,7 @@ locals {
     for name, path in {
       cluster = "cluster"
       apps    = "apps"
-    } : name => {
+      } : name => {
       namespace = var.argocd_namespace
       project   = "default"
       source = {
