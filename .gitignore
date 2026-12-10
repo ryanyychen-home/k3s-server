@@ -5,6 +5,7 @@
 crash.log
 *.tfvars
 !terraform/terraform.tfvars.example
+!environments/ovh-trial/terraform/terraform.tfvars.example
 
 # Local Kubernetes credentials and private key material
 .kube/
@@ -12,6 +13,7 @@ crash.log
 **/kubeconfig.*
 **/k3s.yaml
 **/home-k3s.yaml
+**/ovh-k3s.yaml
 *.key
 *.pem
 *.p12

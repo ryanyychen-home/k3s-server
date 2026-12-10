@@ -5,12 +5,14 @@ on:
     paths:
       - "terraform/**"
       - "cluster/**"
+      - "environments/ovh-trial/**"
       - ".github/workflows/terraform.yml"
   push:
     branches: [main]
     paths:
       - "terraform/**"
       - "cluster/**"
+      - "environments/ovh-trial/**"
       - ".github/workflows/terraform.yml"
 
 permissions:
@@ -19,9 +21,12 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        directory: [terraform, environments/ovh-trial/terraform]
     defaults:
       run:
-        working-directory: terraform
+        working-directory: ${{ matrix.directory }}
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3

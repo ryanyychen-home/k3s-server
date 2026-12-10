@@ -1,0 +1,7 @@
+# A separate root and HCP workspace keep the desktop state isolated.
+kubeconfig_path = "~/.kube/ovh-k3s.yaml"
+kube_context    = "ovh-trial"
+
+repository_url      = "https://github.com/ryanyychen-home/k3s-server.git"
+repository_revision = "main"
+
