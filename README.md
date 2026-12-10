@@ -7,25 +7,24 @@ Argo CD then manages platform components and applications from Git.
 
 | Path | Purpose |
 | --- | --- |
-| `environments/ovhcloud/apps/` | Production Application manifests pointing at workload repositories |
-| `environments/ovhcloud/cluster/` | Argo CD, Cloudflare Tunnel, and Traefik configuration Applications |
-| `environments/ovhcloud/manifests/` | Platform resources managed by those Applications |
-| `environments/ovhcloud/terraform/` | Production bootstrap configuration and isolated local state |
+| `apps/` | Production Application manifests pointing at workload repositories |
+| `cluster/` | Argo CD, Cloudflare Tunnel, and Traefik configuration Applications |
+| `manifests/` | Platform resources managed by those Applications |
+| `terraform/` | Production bootstrap configuration and isolated local state |
 | `charts/cloudflared/` | Shared Cloudflare connector chart |
 | `templates/` | Starting points for workload and Helm Applications |
 | `scripts/` | Management helpers |
-| `terraform/`, `cluster/`, `apps/` | Retired desktop configuration retained for recovery |
 
-See the [OVH Cloud operations guide](environments/ovhcloud/README.md) for server
+See the [OVH Cloud operations guide](docs/operations.md) for server
 access, Terraform state, and backups. The [desktop retirement notes](docs/desktop-retirement.md)
-explain the retained configuration.
+record the retired server and its recovery requirements.
 
 ## Deploy an application
 
 1. Put Kubernetes manifests in the application's own repository. The workload
    owns its Deployment, Service, Ingress, storage, and image digest.
 2. Copy [`templates/application.yaml.example`](templates/application.yaml.example)
-   to `environments/ovhcloud/apps/<app-name>.yaml`.
+   to `apps/<app-name>.yaml`.
 3. Set the Application name, repository URL, manifest path, and destination
    namespace. Install any required Secrets in that namespace before startup.
 4. Give the workload's Ingress a hostname under `uuchen.dev`, using the
@@ -33,7 +32,7 @@ explain the retained configuration.
 
 Argo CD discovers the Application automatically. For platform Helm charts,
 copy [`templates/helm-application.yaml.example`](templates/helm-application.yaml.example)
-into `environments/ovhcloud/cluster/` instead.
+into `cluster/` instead.
 
 For private organization repositories, use the existing read-only GitHub App
 integration. See [GitHub App access](docs/github-app-access.md) for setup or rotation.
@@ -82,7 +81,7 @@ kubectl --kubeconfig ~/.kube/ovhcloud.yaml --context ovhcloud -n argocd port-for
 
 Terraform creates the Argo CD namespace and initial Helm release, then installs
 the `apps` and `cluster` root Applications after the CRDs exist. The production
-[`cluster/argocd.yaml`](environments/ovhcloud/cluster/argocd.yaml) Application supplies the initial chart version and values
+[`cluster/argocd.yaml`](cluster/argocd.yaml) Application supplies the initial chart version and values
 and becomes the long-term owner of that release. Terraform ignores subsequent
 changes to that bootstrap release so it does not undo Argo CD's configuration.
 
@@ -93,11 +92,10 @@ Application manifests.
 
 ## Validation
 
-CI runs Terraform formatting and validation for both production and the retained
-desktop root. It does not apply infrastructure. Application image builds and
+CI runs Terraform formatting and validation for the production root. It does not apply infrastructure. Application image builds and
 publishing belong to each workload repository.
 
-From `environments/ovhcloud/terraform/`, run `terraform fmt -check`,
+From `terraform/`, run `terraform fmt -check`,
 `terraform validate`, and review `terraform plan` before a bootstrap change.
 Keep state files, kubeconfigs, private keys, tunnel tokens, and real `.tfvars`
 files outside Git.

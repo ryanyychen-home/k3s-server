@@ -1,13 +1,13 @@
 variable "kubeconfig_path" {
   description = "Path to the kubeconfig used by Terraform."
   type        = string
-  default     = "~/.kube/home-k3s.yaml"
+  default     = "~/.kube/ovhcloud.yaml"
 }
 
 variable "kube_context" {
-  description = "Optional kubeconfig context for the home cluster."
+  description = "Kubeconfig context for the OVH Cloud cluster."
   type        = string
-  default     = null
+  default     = "ovhcloud"
 }
 
 variable "argocd_namespace" {
@@ -32,16 +32,4 @@ variable "repository_revision" {
   description = "Git revision Argo CD should deploy."
   type        = string
   default     = "main"
-}
-
-variable "install_traefik" {
-  description = "Install upstream Traefik. Leave false for standard K3s, which already includes Traefik."
-  type        = bool
-  default     = false
-}
-
-variable "traefik_chart_version" {
-  description = "Upstream Traefik chart version used only when install_traefik is true."
-  type        = string
-  default     = "41.6.0"
 }

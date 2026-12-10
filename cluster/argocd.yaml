@@ -21,6 +21,8 @@ spec:
         notifications:
           enabled: false
         configs:
+          cm:
+            url: https://argocd.uuchen.dev
           params:
             server.insecure: true
         server:

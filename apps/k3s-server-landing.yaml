@@ -9,6 +9,18 @@ spec:
     repoURL: https://github.com/ryanyychen-home/k3s-server-landing.git
     targetRevision: main
     path: k8s
+    kustomize:
+      patches:
+        - target:
+            kind: Ingress
+            name: k3s-server-landing
+          patch: |-
+            - op: copy
+              from: /spec/rules/0
+              path: /spec/rules/-
+            - op: replace
+              path: /spec/rules/0/host
+              value: landing-ovhcloud.uuchen.dev
   destination:
     server: https://kubernetes.default.svc
     namespace: k3s-server-landing

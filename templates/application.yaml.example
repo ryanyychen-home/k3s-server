@@ -1,4 +1,4 @@
-# Copy into environments/ovhcloud/apps/ as a .yaml file, then customize it.
+# Copy into apps/ as a .yaml file, then customize it.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:

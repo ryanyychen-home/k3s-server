@@ -1,12 +1,10 @@
 terraform {
   required_version = ">= 1.6.0"
 
-  cloud {
-    organization = "ryan-personal"
-
-    workspaces {
-      name = "home-k3s"
-    }
+  # Production state was relocated intact from environments/ovhcloud/terraform.
+  # State is ignored by Git. Use this management computer until it is migrated.
+  backend "local" {
+    path = "ovhcloud.tfstate"
   }
 
   required_providers {
