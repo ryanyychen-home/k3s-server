@@ -22,14 +22,14 @@ spec:
           enabled: false
         configs:
           cm:
-            url: https://argocd-ovhcloud.uuchen.dev
+            url: https://argocd.uuchen.dev
           params:
             server.insecure: true
         server:
           ingress:
             enabled: true
             ingressClassName: traefik
-            hostname: argocd-ovhcloud.uuchen.dev
+            hostname: argocd.uuchen.dev
             path: /
             pathType: Prefix
             tls: false

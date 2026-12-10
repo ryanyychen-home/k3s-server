@@ -15,6 +15,9 @@ spec:
             kind: Ingress
             name: k3s-server-landing
           patch: |-
+            - op: copy
+              from: /spec/rules/0
+              path: /spec/rules/-
             - op: replace
               path: /spec/rules/0/host
               value: landing-ovhcloud.uuchen.dev
