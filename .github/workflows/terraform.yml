@@ -5,14 +5,14 @@ on:
     paths:
       - "terraform/**"
       - "cluster/**"
-      - "environments/ovh-trial/**"
+      - "environments/ovhcloud/**"
       - ".github/workflows/terraform.yml"
   push:
     branches: [main]
     paths:
       - "terraform/**"
       - "cluster/**"
-      - "environments/ovh-trial/**"
+      - "environments/ovhcloud/**"
       - ".github/workflows/terraform.yml"
 
 permissions:
@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        directory: [terraform, environments/ovh-trial/terraform]
+        directory: [terraform, environments/ovhcloud/terraform]
     defaults:
       run:
         working-directory: ${{ matrix.directory }}

@@ -1,17 +1,17 @@
 variable "kubeconfig_path" {
   description = "Path to the kubeconfig used by Terraform."
   type        = string
-  default     = "~/.kube/ovh-k3s.yaml"
+  default     = "~/.kube/ovhcloud.yaml"
 }
 
 variable "kube_context" {
-  description = "Optional kubeconfig context for the OVH trial cluster."
+  description = "Optional kubeconfig context for the OVH Cloud cluster."
   type        = string
   default     = null
 }
 
 variable "argocd_namespace" {
-  description = "Namespace where Argo CD is installed. Keep this aligned with environments/ovh-trial/cluster/argocd.yaml."
+  description = "Namespace where Argo CD is installed. Keep this aligned with environments/ovhcloud/cluster/argocd.yaml."
   type        = string
   default     = "argocd"
 }

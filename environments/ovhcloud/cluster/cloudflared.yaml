@@ -15,7 +15,7 @@ spec:
         fullnameOverride: cloudflared
         replicaCount: 1
         tunnelTokenSecret:
-          name: cloudflared-ovh-trial-token
+          name: cloudflared-ovhcloud-token
   destination:
     server: https://kubernetes.default.svc
     namespace: cloudflare

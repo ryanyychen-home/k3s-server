@@ -7,8 +7,8 @@ locals {
   # and external application repositories after Argo CD's CRDs exist.
   root_applications = {
     for name, path in {
-      cluster = "environments/ovh-trial/cluster"
-      apps    = "environments/ovh-trial/apps"
+      cluster = "environments/ovhcloud/cluster"
+      apps    = "environments/ovhcloud/apps"
       } : name => {
       namespace = var.argocd_namespace
       project   = "default"

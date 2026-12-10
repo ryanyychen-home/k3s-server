@@ -17,7 +17,7 @@ spec:
           patch: |-
             - op: replace
               path: /spec/rules/0/host
-              value: landing-trial.uuchen.dev
+              value: landing-ovhcloud.uuchen.dev
   destination:
     server: https://kubernetes.default.svc
     namespace: k3s-server-landing

@@ -1,7 +1,7 @@
 # home-k3s
 
 For a separate cloud server alongside the desktop cluster, see the
-[OVH trial environment](environments/ovh-trial/README.md). Its Terraform state,
+[OVH Cloud environment](environments/ovhcloud/README.md). Its Terraform state,
 Argo CD roots, hostnames, and Cloudflare Tunnel are isolated from production.
 
 This repository bootstraps Argo CD into a local K3s cluster with Terraform, then separates platform software from application repositories:
