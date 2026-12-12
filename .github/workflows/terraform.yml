@@ -12,12 +12,21 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        root: [terraform, terraform-vm]
     defaults:
       run:
-        working-directory: terraform
+        working-directory: ${{ matrix.root }}
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.17.3'
       - run: terraform fmt -check -recursive
       - run: terraform init -backend=false
       - run: terraform validate
+      - if: matrix.root == 'terraform-vm'
+        run: terraform test
+      - if: matrix.root == 'terraform-vm'
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v

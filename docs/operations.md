@@ -48,6 +48,10 @@ Keep credentials, private keys, tokens, state, and database copies outside Git.
 
 ## Terraform bootstrap
 
+For a **new VM**, use the provider-independent
+[SSH bootstrap workflow](vm-bootstrap.md). The commands below describe the
+existing production root, which expects a working cluster and local kubeconfig.
+
 Use the top-level `terraform/` directory for production. It reads the
 Argo CD chart and values from `../cluster/argocd.yaml`. Copy
 `terraform.tfvars.example` to `terraform.tfvars` when preparing a management

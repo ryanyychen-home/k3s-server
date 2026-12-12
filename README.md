@@ -11,12 +11,18 @@ Argo CD then manages platform components and applications from Git.
 | `cluster/` | Argo CD, Cloudflare Tunnel, and Traefik configuration Applications |
 | `manifests/` | Platform resources managed by those Applications |
 | `terraform/` | Production bootstrap configuration and isolated local state |
+| `terraform-vm/` | Provider-independent bootstrap of a clean Linux VM over SSH |
 | `templates/` | Starting points for workload and Helm Applications |
 | `scripts/` | Management helpers |
 
 See the [OVH Cloud operations guide](docs/operations.md) for server
 access, Terraform state, and backups. The [desktop retirement notes](docs/desktop-retirement.md)
 record the retired server and its recovery requirements.
+
+To set up a new cluster after obtaining a VM from any provider, use the
+[VM bootstrap guide](docs/vm-bootstrap.md). Terraform installs K3s, supplies
+cluster credentials, and starts Argo CD without a local Kubernetes connection.
+The existing production root and state remain separate.
 
 ## Deploy an application
 

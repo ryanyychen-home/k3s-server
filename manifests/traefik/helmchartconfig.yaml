@@ -8,9 +8,9 @@ spec:
     service:
       spec:
         type: ClusterIP
+    additionalArguments:
+      - --providers.kubernetesingress.ingressendpoint.hostname=traefik.kube-system.svc.cluster.local
     providers:
       kubernetesIngress:
         publishedService:
           enabled: false
-        ingressEndpoint:
-          hostname: traefik.kube-system.svc.cluster.local

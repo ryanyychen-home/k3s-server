@@ -4,7 +4,10 @@
 *.tfplan
 crash.log
 *.tfvars
+*.tfvars.json
 !terraform/terraform.tfvars.example
+!terraform-vm/terraform.tfvars.example
+__pycache__/
 
 # Local Kubernetes credentials and private key material
 .kube/
