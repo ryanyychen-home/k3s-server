@@ -1,0 +1,88 @@
+# Lean Prometheus monitoring
+
+Argo CD deploys the pinned Prometheus community Helm chart from
+[`cluster/prometheus.yaml`](../cluster/prometheus.yaml) into `monitoring`.
+The chart includes Prometheus, its configuration reloader, node-exporter, and
+kube-state-metrics. Grafana, Alertmanager, Pushgateway, and Prometheus Operator
+are not installed.
+
+## Resource and storage budget
+
+| Container | CPU request / limit | Memory request / limit |
+| --- | --- | --- |
+| Prometheus | 100m / 500m | 256 MiB / 512 MiB |
+| Configuration reloader | 5m / 50m | 16 MiB / 32 MiB |
+| node-exporter, per node | 10m / 100m | 32 MiB / 64 MiB |
+| kube-state-metrics | 10m / 100m | 32 MiB / 96 MiB |
+
+For the current single node, requests total 125m CPU and 336 MiB RAM; container
+memory limits total 704 MiB. These are scheduling requests and ceilings, not
+expected steady usage. Prometheus has a 400 MiB Go memory target and
+`GOMAXPROCS=1`, with at most two concurrent queries and a 500,000-sample query limit.
+
+Scrapes and rule evaluation run every 60 seconds. A 5 GiB `local-path` PVC stores
+the database. Retention is seven days or 4 GB of retained blocks, whichever is
+reached first. The volume also needs room for the write-ahead log and current
+head chunks. Retention is not a hard cap on total filesystem usage.
+
+The PVC is local to the VPS, so monitoring history shares the server's failure
+domain. Monitor actual memory, ingestion, and storage use before increasing the
+number of targets or retention.
+
+## What is collected
+
+- Node CPU, RAM, filesystem, disk, and network metrics.
+- Selected kubelet and container CPU, memory, filesystem, and network metrics.
+- Pod, deployment, StatefulSet, DaemonSet, node, job, CronJob, and PVC state.
+- Existing Traefik and Cloudflare connector metrics.
+- Prometheus's own runtime and ingestion metrics.
+
+Targets are explicit. General annotated-pod/service scraping and unnecessary
+default jobs are disabled. Container/kubelet metrics are filtered, and exporter
+jobs have per-scrape sample limits to bound growth. Kubelet scraping uses the
+service-account token and cluster CA; TLS verification is enabled.
+
+The Mahjong app is monitored as a Kubernetes workload. It does not yet export
+application request/error/latency metrics. No alert notifications are configured.
+
+## Private access
+
+Prometheus has only a ClusterIP Service and no Ingress, NodePort, public DNS entry,
+or Cloudflare tunnel route. node-exporter does not use host networking or host ports.
+
+Run this from your management computer and leave it running:
+
+```sh
+ssh -L 127.0.0.1:9090:127.0.0.1:9090 ovhcloud "sudo k3s kubectl -n monitoring port-forward --address 127.0.0.1 svc/prometheus-server 9090:80"
+```
+
+Then open [localhost:9090](http://localhost:9090). The Targets page shows scrape
+health, and the query page provides graphs. Example PromQL expressions:
+
+```promql
+up
+100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)
+sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{container!="",container!="POD"}[5m]))
+sum by (namespace, pod) (container_memory_working_set_bytes{container!="",container!="POD"})
+kube_pod_container_status_restarts_total
+prometheus_tsdb_head_series
+```
+
+## Operations
+
+Use the production kubeconfig/context and keep the existing API SSH forward
+running when issuing local kubectl commands:
+
+```sh
+kubectl --kubeconfig ~/.kube/ovhcloud.yaml --context ovhcloud -n argocd get application prometheus
+kubectl --kubeconfig ~/.kube/ovhcloud.yaml --context ovhcloud -n monitoring get pods,pvc
+kubectl --kubeconfig ~/.kube/ovhcloud.yaml --context ovhcloud -n monitoring top pods --containers
+```
+
+Make configuration changes in `cluster/prometheus.yaml` and let Argo CD reconcile
+them. On chart upgrades, render the chart and verify disabled default jobs remain
+disabled. Revisit limits if a scrape exceeds its sample limit or Prometheus is
+OOM-killed; do not assume missing metrics mean the monitored app is down.
+
+Monitoring cannot report a complete VPS outage while running on that same VPS;
+use an external uptime check if whole-server availability alerts are needed.

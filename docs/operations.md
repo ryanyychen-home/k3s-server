@@ -75,6 +75,10 @@ that protected backup after Terraform state changes.
 
 ## Data and backups
 
+For Prometheus access, retention, storage, and resource limits, see the
+[monitoring guide](monitoring.md). Monitoring history uses its own local PVC;
+application backups are described below.
+
 Mahjong uses the `mahjong-data` and `mahjong-backups` PVCs on this VPS. Its daily
 backup CronJob validates SQLite integrity and retains up to 30 snapshots.
 These backups share the VPS failure domain, so copy them off-server regularly.
