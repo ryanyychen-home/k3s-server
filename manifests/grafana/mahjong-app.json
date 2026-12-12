@@ -3,7 +3,7 @@
   "title": "Mahjong Tracker",
   "description": "Application metrics from the private Mahjong metrics service.",
   "schemaVersion": 39,
-  "version": 2,
+  "version": 3,
   "editable": false,
   "tags": [
     "home-server"
@@ -99,7 +99,7 @@
           "displayMode": "list",
           "placement": "bottom",
           "calcs": [
-            "lastNotNull"
+            "last"
           ]
         },
         "tooltip": {
@@ -177,7 +177,7 @@
           "displayMode": "list",
           "placement": "bottom",
           "calcs": [
-            "lastNotNull"
+            "last"
           ]
         },
         "tooltip": {
@@ -255,7 +255,7 @@
           "displayMode": "list",
           "placement": "bottom",
           "calcs": [
-            "lastNotNull"
+            "last"
           ]
         },
         "tooltip": {
@@ -323,7 +323,7 @@
           "displayMode": "list",
           "placement": "bottom",
           "calcs": [
-            "lastNotNull"
+            "last"
           ]
         },
         "tooltip": {
@@ -391,7 +391,7 @@
           "displayMode": "list",
           "placement": "bottom",
           "calcs": [
-            "lastNotNull"
+            "last"
           ]
         },
         "tooltip": {
@@ -460,7 +460,7 @@
           "displayMode": "list",
           "placement": "bottom",
           "calcs": [
-            "lastNotNull"
+            "last"
           ]
         },
         "tooltip": {
