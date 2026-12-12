@@ -54,9 +54,9 @@ not player/session IDs or query strings. No alert notifications are configured.
 
 ### Grafana dashboards
 
-Open [VM overview](https://grafana.uuchen.dev/d/vm-overview) for CPU, RAM,
+Open [VM Overview](https://grafana.uuchen.dev/d/vm-overview) for CPU, RAM,
 root disk usage, network throughput, load average, and disk throughput. This is
-the home dashboard. The separate [Mahjong application dashboard](https://grafana.uuchen.dev/d/mahjong-app)
+the home dashboard. The separate [Mahjong Tracker dashboard](https://grafana.uuchen.dev/d/mahjong-app)
 shows traffic, HTTP 4xx/5xx errors, median/p95 latency, SQLite errors, app memory,
 and scrape health. Kubernetes health probes are excluded from traffic and latency.
 Latency is empty until application requests occur; it is not fabricated as zero.

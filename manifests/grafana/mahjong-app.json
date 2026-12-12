@@ -1,9 +1,9 @@
 {
   "uid": "mahjong-app",
-  "title": "Mahjong application",
+  "title": "Mahjong Tracker",
   "description": "Application metrics from the private Mahjong metrics service.",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "editable": false,
   "tags": [
     "home-server"
@@ -31,11 +31,11 @@
   },
   "links": [
     {
-      "title": "VM overview",
+      "title": "VM Overview",
       "url": "/d/vm-overview"
     },
     {
-      "title": "Mahjong application",
+      "title": "Mahjong Tracker",
       "url": "/d/mahjong-app"
     }
   ],

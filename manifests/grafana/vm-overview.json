@@ -1,9 +1,9 @@
 {
   "uid": "vm-overview",
-  "title": "VM overview",
-  "description": "General OVH VM metrics, collected by the existing node exporter.",
+  "title": "VM Overview",
+  "description": "At-a-glance OVH VM capacity, followed by CPU/RAM history, storage, network, load, and disk activity.",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "editable": false,
   "tags": [
     "home-server"
@@ -31,18 +31,222 @@
   },
   "links": [
     {
-      "title": "VM overview",
+      "title": "VM Overview",
       "url": "/d/vm-overview"
     },
     {
-      "title": "Mahjong application",
+      "title": "Mahjong Tracker",
       "url": "/d/mahjong-app"
     }
   ],
   "panels": [
     {
+      "id": 10,
+      "type": "text",
+      "title": "",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 3
+      },
+      "transparent": true,
+      "options": {
+        "mode": "markdown",
+        "content": "## Current utilization\n\nCPU: average usage across all cores over the last 5 minutes. RAM: used memory, allowing for reclaimable cache. Refreshes every minute."
+      }
+    },
+    {
+      "id": 11,
+      "title": "CPU Usage",
+      "description": "CPU utilization across all VM cores.",
+      "type": "gauge",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "expr": "100 * (1 - avg(rate(node_cpu_seconds_total{job=\"node-exporter\",mode=\"idle\"}[5m])))",
+          "legendFormat": "CPU used",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "range": false,
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "decimals": 1,
+          "noValue": "No data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 85
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": false,
+        "sizing": "auto",
+        "minVizHeight": 150,
+        "minVizWidth": 150,
+        "shape": "circle",
+        "sparkline": false,
+        "textMode": "value",
+        "barShape": "rounded",
+        "barWidthFactor": 0.3,
+        "segmentCount": 1,
+        "segmentSpacing": 0,
+        "endpointMarker": "none",
+        "effects": {
+          "gradient": true,
+          "barGlow": false,
+          "centerGlow": false
+        }
+      }
+    },
+    {
+      "id": 12,
+      "title": "RAM Usage",
+      "description": "Uses MemAvailable, so reclaimable filesystem cache is not treated as unavailable memory.",
+      "type": "gauge",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 3,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "expr": "100 * (1 - node_memory_MemAvailable_bytes{job=\"node-exporter\"} / node_memory_MemTotal_bytes{job=\"node-exporter\"})",
+          "legendFormat": "RAM used",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "range": false,
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "decimals": 1,
+          "noValue": "No data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 85
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": false,
+        "sizing": "auto",
+        "minVizHeight": 150,
+        "minVizWidth": 150,
+        "shape": "circle",
+        "sparkline": false,
+        "textMode": "value",
+        "barShape": "rounded",
+        "barWidthFactor": 0.3,
+        "segmentCount": 1,
+        "segmentSpacing": 0,
+        "endpointMarker": "none",
+        "effects": {
+          "gradient": true,
+          "barGlow": false,
+          "centerGlow": false
+        }
+      }
+    },
+    {
+      "id": 13,
+      "type": "text",
+      "title": "",
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 24,
+        "h": 3
+      },
+      "transparent": true,
+      "options": {
+        "mode": "markdown",
+        "content": "## CPU & RAM history\n\nUsage over the selected time range. Hover over a chart to inspect a specific moment."
+      }
+    },
+    {
       "id": 1,
-      "title": "CPU usage",
+      "title": "CPU Usage History",
       "description": "CPU utilization across all VM cores.",
       "type": "timeseries",
       "datasource": {
@@ -51,7 +255,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 0,
+        "y": 15,
         "w": 12,
         "h": 8
       },
@@ -111,7 +315,7 @@
     },
     {
       "id": 2,
-      "title": "RAM usage",
+      "title": "RAM Usage History",
       "description": "Uses MemAvailable, so reclaimable filesystem cache is not treated as unavailable memory.",
       "type": "timeseries",
       "datasource": {
@@ -120,7 +324,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 0,
+        "y": 15,
         "w": 12,
         "h": 8
       },
@@ -179,6 +383,22 @@
       }
     },
     {
+      "id": 14,
+      "type": "text",
+      "title": "",
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 24,
+        "h": 3
+      },
+      "transparent": true,
+      "options": {
+        "mode": "markdown",
+        "content": "## Storage & network\n\nRoot filesystem capacity and external network throughput. Kubernetes virtual interfaces are excluded."
+      }
+    },
+    {
       "id": 3,
       "title": "Root disk usage",
       "description": "Available space reflects the filesystem space available to ordinary processes.",
@@ -189,7 +409,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 8,
+        "y": 26,
         "w": 12,
         "h": 8
       },
@@ -258,7 +478,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 8,
+        "y": 26,
         "w": 12,
         "h": 8
       },
@@ -326,6 +546,22 @@
       }
     },
     {
+      "id": 15,
+      "type": "text",
+      "title": "",
+      "gridPos": {
+        "x": 0,
+        "y": 34,
+        "w": 24,
+        "h": 3
+      },
+      "transparent": true,
+      "options": {
+        "mode": "markdown",
+        "content": "## System load & disk activity\n\nCompare load with available CPU cores, and inspect disk read and write throughput."
+      }
+    },
+    {
       "id": 5,
       "title": "Load average and CPU capacity",
       "description": "Sustained load above the number of CPU cores can indicate contention.",
@@ -336,7 +572,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 16,
+        "y": 37,
         "w": 12,
         "h": 8
       },
@@ -424,7 +660,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 16,
+        "y": 37,
         "w": 12,
         "h": 8
       },
