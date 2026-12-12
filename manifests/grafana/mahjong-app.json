@@ -73,7 +73,7 @@
         "spec": {
           "id": 1,
           "title": "Application Status",
-          "subtitle": "Checks deployment readiness and internal metrics access; not a public uptime probe.",
+          "subtitle": "Readiness and internal metrics; not public uptime.",
           "description": "",
           "links": [],
           "transparent": false,
@@ -175,7 +175,7 @@
         "spec": {
           "id": 2,
           "title": "Save Failures",
-          "subtitle": "Estimated HTTP 5xx failures on record-changing requests in the selected range.",
+          "subtitle": "Server failures on saves in the selected range.",
           "description": "",
           "links": [],
           "transparent": false,
@@ -265,8 +265,8 @@
         "kind": "Panel",
         "spec": {
           "id": 3,
-          "title": "Last Successful Backup",
-          "subtitle": "Age of the last successful daily backup job; snapshots remain on this VM.",
+          "title": "Backup Age",
+          "subtitle": "Time since the last successful daily backup.",
           "description": "",
           "links": [],
           "transparent": false,
@@ -357,7 +357,7 @@
         "spec": {
           "id": 4,
           "title": "Memory Used",
-          "subtitle": "Application working-set memory as a percentage of its container limit.",
+          "subtitle": "App memory as a percentage of its limit.",
           "description": "",
           "links": [],
           "transparent": false,
@@ -567,7 +567,8 @@
                     "lineWidth": 2,
                     "fillOpacity": 8,
                     "showPoints": "never",
-                    "spanNulls": false
+                    "spanNulls": false,
+                    "axisSoftMax": 1
                   }
                 },
                 "overrides": []
@@ -677,7 +678,7 @@
               },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "ops",
+                  "unit": "suffix: errors/min",
                   "min": 0,
                   "color": {
                     "mode": "palette-classic"
@@ -687,7 +688,8 @@
                     "lineWidth": 2,
                     "fillOpacity": 8,
                     "showPoints": "never",
-                    "spanNulls": false
+                    "spanNulls": false,
+                    "axisSoftMax": 1
                   }
                 },
                 "overrides": []
@@ -1052,7 +1054,8 @@
                     "lineWidth": 2,
                     "fillOpacity": 8,
                     "showPoints": "never",
-                    "spanNulls": false
+                    "spanNulls": false,
+                    "axisSoftMax": 1
                   }
                 },
                 "overrides": []
@@ -1151,7 +1154,8 @@
                     "lineWidth": 2,
                     "fillOpacity": 8,
                     "showPoints": "never",
-                    "spanNulls": false
+                    "spanNulls": false,
+                    "axisSoftMax": 1
                   }
                 },
                 "overrides": []
@@ -1278,7 +1282,7 @@
         "spec": {
           "id": 12,
           "title": "Container Restarts",
-          "subtitle": "Estimated restarts in the selected range; a deployment replaces the pod rather than restarting it.",
+          "subtitle": "Restarts in the selected time range.",
           "description": "",
           "links": [],
           "transparent": false,
@@ -1369,7 +1373,7 @@
         "spec": {
           "id": 13,
           "title": "Process Memory",
-          "subtitle": "Current resident memory of the Node.js process.",
+          "subtitle": "Node.js resident memory.",
           "description": "",
           "links": [],
           "transparent": false,
@@ -1443,7 +1447,7 @@
         "spec": {
           "id": 14,
           "title": "Total Storage Used",
-          "subtitle": "Current allocated bytes for the database, avatars, and retained backups; not reserved PVC capacity.",
+          "subtitle": "Database, avatars, and retained backups.",
           "description": "",
           "links": [],
           "data": {
@@ -1514,7 +1518,7 @@
         "spec": {
           "id": 15,
           "title": "Successful Saves",
-          "subtitle": "Estimated successful record-changing requests in the selected range.",
+          "subtitle": "Successful saves in the selected time range.",
           "description": "",
           "links": [],
           "data": {
@@ -1591,7 +1595,7 @@
               "x": 0,
               "y": 0,
               "width": 24,
-              "height": 3,
+              "height": 2,
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-100"
@@ -1602,7 +1606,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 0,
-              "y": 3,
+              "y": 2,
               "width": 6,
               "height": 5,
               "element": {
@@ -1615,7 +1619,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 6,
-              "y": 3,
+              "y": 2,
               "width": 6,
               "height": 5,
               "element": {
@@ -1628,7 +1632,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 12,
-              "y": 3,
+              "y": 2,
               "width": 6,
               "height": 5,
               "element": {
@@ -1641,7 +1645,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 18,
-              "y": 3,
+              "y": 2,
               "width": 6,
               "height": 5,
               "element": {
@@ -1654,9 +1658,9 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 0,
-              "y": 8,
+              "y": 7,
               "width": 24,
-              "height": 3,
+              "height": 2,
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-101"
@@ -1667,7 +1671,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 0,
-              "y": 11,
+              "y": 9,
               "width": 12,
               "height": 8,
               "element": {
@@ -1680,7 +1684,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 12,
-              "y": 11,
+              "y": 9,
               "width": 12,
               "height": 8,
               "element": {
@@ -1693,9 +1697,9 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 0,
-              "y": 19,
+              "y": 17,
               "width": 24,
-              "height": 3,
+              "height": 2,
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-102"
@@ -1706,7 +1710,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 0,
-              "y": 22,
+              "y": 19,
               "width": 12,
               "height": 8,
               "element": {
@@ -1719,7 +1723,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 12,
-              "y": 22,
+              "y": 19,
               "width": 12,
               "height": 8,
               "element": {
@@ -1732,9 +1736,9 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 0,
-              "y": 30,
+              "y": 27,
               "width": 24,
-              "height": 3,
+              "height": 2,
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-103"
@@ -1745,7 +1749,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 0,
-              "y": 33,
+              "y": 29,
               "width": 12,
               "height": 8,
               "element": {
@@ -1758,7 +1762,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 12,
-              "y": 33,
+              "y": 29,
               "width": 12,
               "height": 8,
               "element": {
@@ -1771,9 +1775,9 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 0,
-              "y": 41,
+              "y": 37,
               "width": 24,
-              "height": 3,
+              "height": 2,
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-104"
@@ -1784,7 +1788,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 0,
-              "y": 44,
+              "y": 39,
               "width": 12,
               "height": 8,
               "element": {
@@ -1797,7 +1801,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 12,
-              "y": 44,
+              "y": 39,
               "width": 6,
               "height": 5,
               "element": {
@@ -1810,7 +1814,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 18,
-              "y": 44,
+              "y": 39,
               "width": 6,
               "height": 5,
               "element": {
@@ -1823,7 +1827,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 0,
-              "y": 49,
+              "y": 44,
               "width": 12,
               "height": 5,
               "element": {
@@ -1836,7 +1840,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 12,
-              "y": 49,
+              "y": 44,
               "width": 12,
               "height": 5,
               "element": {

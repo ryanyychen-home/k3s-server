@@ -990,7 +990,7 @@
         "spec": {
           "id": 20,
           "title": "Storage Used",
-          "subtitle": "Used space on the VM main filesystem; includes applications, backups, images, and the OS.",
+          "subtitle": "Main disk usage, including apps, backups, and the OS.",
           "description": "",
           "links": [],
           "data": {
@@ -1061,7 +1061,7 @@
         "spec": {
           "id": 21,
           "title": "Total Storage Capacity",
-          "subtitle": "Total size of the same filesystem, in decimal GB.",
+          "subtitle": "Total main disk capacity, in GB.",
           "description": "",
           "links": [],
           "data": {
@@ -1132,7 +1132,7 @@
         "spec": {
           "id": 22,
           "title": "Storage Used (%)",
-          "subtitle": "Percentage of total filesystem capacity occupied by data.",
+          "subtitle": "Used space as a percentage of total capacity.",
           "description": "",
           "links": [],
           "data": {
@@ -1225,7 +1225,7 @@
               "x": 0,
               "y": 0,
               "width": 24,
-              "height": 3,
+              "height": 2,
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-10"
@@ -1236,7 +1236,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 0,
-              "y": 3,
+              "y": 2,
               "width": 12,
               "height": 9,
               "element": {
@@ -1249,7 +1249,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 12,
-              "y": 3,
+              "y": 2,
               "width": 12,
               "height": 9,
               "element": {
@@ -1262,9 +1262,9 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 0,
-              "y": 12,
+              "y": 11,
               "width": 24,
-              "height": 3,
+              "height": 2,
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-13"
@@ -1275,7 +1275,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 0,
-              "y": 15,
+              "y": 13,
               "width": 12,
               "height": 8,
               "element": {
@@ -1288,7 +1288,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 12,
-              "y": 15,
+              "y": 13,
               "width": 12,
               "height": 8,
               "element": {
@@ -1301,9 +1301,9 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 0,
-              "y": 23,
+              "y": 21,
               "width": 24,
-              "height": 3,
+              "height": 2,
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-14"
@@ -1314,7 +1314,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 0,
-              "y": 31,
+              "y": 28,
               "width": 12,
               "height": 8,
               "element": {
@@ -1327,7 +1327,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 12,
-              "y": 31,
+              "y": 28,
               "width": 12,
               "height": 8,
               "element": {
@@ -1340,9 +1340,9 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 0,
-              "y": 39,
+              "y": 36,
               "width": 24,
-              "height": 3,
+              "height": 2,
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-15"
@@ -1353,7 +1353,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 0,
-              "y": 42,
+              "y": 38,
               "width": 12,
               "height": 8,
               "element": {
@@ -1366,7 +1366,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 12,
-              "y": 42,
+              "y": 38,
               "width": 12,
               "height": 8,
               "element": {
@@ -1379,7 +1379,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 0,
-              "y": 26,
+              "y": 23,
               "width": 8,
               "height": 5,
               "element": {
@@ -1392,7 +1392,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 8,
-              "y": 26,
+              "y": 23,
               "width": 8,
               "height": 5,
               "element": {
@@ -1405,7 +1405,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 16,
-              "y": 26,
+              "y": 23,
               "width": 8,
               "height": 5,
               "element": {
