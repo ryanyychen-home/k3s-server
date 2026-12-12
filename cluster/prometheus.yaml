@@ -118,6 +118,10 @@ spec:
               - job_name: prometheus
                 static_configs:
                   - targets: [localhost:9090]
+              - job_name: mahjong-tracker
+                sample_limit: 2000
+                static_configs:
+                  - targets: [mahjong-tracker-metrics.mahjong-tracker.svc.cluster.local:9091]
               - job_name: node-exporter
                 sample_limit: 5000
                 static_configs:

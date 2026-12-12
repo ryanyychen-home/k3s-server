@@ -42,8 +42,12 @@ default jobs are disabled. Container/kubelet metrics are filtered, and exporter
 jobs have per-scrape sample limits to bound growth. Kubelet scraping uses the
 service-account token and cluster CA; TLS verification is enabled.
 
-The Mahjong app is monitored as a Kubernetes workload. It does not yet export
-application request/error/latency metrics. No alert notifications are configured.
+Mahjong also exports application request counts and latency, state response size,
+SQLite errors, avatar upload outcomes, and Node.js runtime metrics. Prometheus
+scrapes `/metrics` on `mahjong-tracker-metrics.mahjong-tracker.svc.cluster.local:9091`
+every 60 seconds, with a 2,000-sample limit. This separate ClusterIP Service is
+not routed through the app's public Ingress. Request labels use route templates,
+not player/session IDs or query strings. No alert notifications are configured.
 
 ## Private access
 
@@ -57,10 +61,15 @@ ssh -L 127.0.0.1:9090:127.0.0.1:9090 ovhcloud "sudo k3s kubectl -n monitoring po
 ```
 
 Then open [localhost:9090](http://localhost:9090). The Targets page shows scrape
-health, and the query page provides graphs. Example PromQL expressions:
+health, and the query page provides graphs. There is no Prometheus username or
+password: your existing SSH key authenticates access to the tunnel. Keep the
+local forward bound to `127.0.0.1`. Example PromQL expressions:
 
 ```promql
 up
+up{job="mahjong-tracker"}
+sum by (route, status_class) (rate(mahjong_http_requests_total[5m]))
+histogram_quantile(0.95, sum by (le, route) (rate(mahjong_http_request_duration_seconds_bucket[5m])))
 100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)
 sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{container!="",container!="POD"}[5m]))
 sum by (namespace, pod) (container_memory_working_set_bytes{container!="",container!="POD"})
