@@ -284,8 +284,13 @@ def summarize(directory, selection):
     if path.resolve().parent != directory.resolve() or path.is_symlink():
         raise ValueError("Select a capture filename in the output directory")
     header, peak, leaders, waits = {}, {}, {}, set()
+    incomplete_lines = 0
     for line in path.read_text().splitlines():
-        row = json.loads(line)
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError:
+            incomplete_lines += 1
+            continue
         if row["type"] == "header":
             header = row
         if "load" in row:
@@ -312,6 +317,7 @@ def summarize(directory, selection):
     print(json.dumps({
         "capture": path.name, "started_utc": header.get("utc"),
         "triggers": header.get("triggers"), "peak": peak,
+        "incomplete_lines_skipped": incomplete_lines,
         "cpu_units": "100 percent = one full CPU core; peaks identify candidates, not proof of causation",
         "top_cpu": sorted(ranked, key=lambda p: p["max_cpu_percent_one_core"], reverse=True)[:8],
         "top_disk": sorted(ranked, key=lambda p: p["max_read_bytes_per_second"]

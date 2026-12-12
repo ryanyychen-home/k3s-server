@@ -1,4 +1,6 @@
 import importlib.util
+import contextlib
+import io
 import json
 import os
 from pathlib import Path
@@ -76,6 +78,17 @@ class RecorderTests(unittest.TestCase):
             self.assertIn("start_ticks", process)
             self.assertNotIn("cmdline", process)
             self.assertNotIn("environ", process)
+
+    def test_summary_can_read_an_incomplete_capture(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "capture-test.jsonl"
+            path.write_text('{"type":"header","utc":"test","triggers":["manual_test"]}\n{"partial":')
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                recorder.summarize(Path(temp), "latest")
+            result = json.loads(output.getvalue())
+            self.assertEqual(result["incomplete_lines_skipped"], 1)
+            self.assertEqual(result["triggers"], ["manual_test"])
 
 
 if __name__ == "__main__":
