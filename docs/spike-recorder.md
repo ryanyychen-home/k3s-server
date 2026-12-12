@@ -123,3 +123,8 @@ sudo systemd-analyze verify scripts/spike-recorder/spike-recorder.service
 Check observed CPU/memory use, the before/during capture intervals, root-only
 permissions, and workload identification on the target host. The resource
 ceilings bound impact but do not guarantee exact one-second timing under load.
+
+On the OVH VM during validation, a 20-second watch-mode observation used about
+0.66% of one core (0.33% of the two-core VM) and 13 MiB RAM. Detailed capture
+used about 3.8% of one core and 14 MiB RAM, with a one-second median sample
+interval. These are observations, not fixed usage guarantees.
