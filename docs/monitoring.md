@@ -57,8 +57,10 @@ not player/session IDs or query strings. No alert notifications are configured.
 Open [VM Overview](https://grafana.uuchen.dev/d/vm-overview) for CPU, RAM,
 root disk usage, network throughput, load average, and disk throughput. This is
 the home dashboard. The separate [Mahjong Tracker dashboard](https://grafana.uuchen.dev/d/mahjong-app)
-shows traffic, HTTP 4xx/5xx errors, median/p95 latency, SQLite errors, app memory,
-and scrape health. Kubernetes health probes are excluded from traffic and latency.
+shows application health, save failures and successes, backup freshness, API
+traffic, HTTP errors, read/save latency, database errors, memory, restarts, and
+current total storage usage. Kubernetes health probes and static files are
+excluded from API traffic and latency.
 Latency is empty until application requests occur; it is not fabricated as zero.
 
 Cloudflare Access uses the same owner-only email/PIN policy and one-week session
@@ -75,6 +77,16 @@ Prometheus data source. Dashboard JSON and NetworkPolicy live under
 container runs without sidecars, extra plugins, or an alerting engine. Its 1 GiB
 local-path PVC stores users, preferences, and dashboards created in the UI;
 Prometheus retains the actual metrics. The Go memory target is 384 MiB.
+
+The provisioned dashboards use Grafana's v2 resource JSON format so panel titles
+and descriptions can use native visible subtitles. Section headers use empty
+text panels with native titles/subtitles, not Markdown content. All titles use
+title capitalization. VM storage shows used GB, total filesystem capacity GB,
+and percentage used together, plus historical disk usage. GB means decimal GB.
+Mahjong storage is a current value, measured from actual data and backup files;
+local-path PVC statistics can instead describe the shared VM filesystem and
+must not be treated as the application's actual disk usage. Measurement runs
+at scrape time; the backup mount is read-only. No storage history panel is added.
 
 The provisioned dashboards are managed in Git. To customize them, edit their JSON
 or save a copy in Grafana; the Cloudflare-authenticated user receives the Grafana
