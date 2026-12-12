@@ -64,7 +64,8 @@ Cloudflare Access. The apex `uuchen.dev` is independent of this wildcard route.
 
 ## Manage and verify production
 
-Private Prometheus monitoring is deployed through Argo CD. See the
+Prometheus monitoring is deployed through Argo CD and available at
+[prometheus.uuchen.dev](https://prometheus.uuchen.dev) behind Cloudflare Access. See the
 [monitoring guide](docs/monitoring.md) for access, collected metrics, and resource
 limits. Grafana and alert notifications are not configured.
 
