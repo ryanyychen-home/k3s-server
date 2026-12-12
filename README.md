@@ -10,8 +10,7 @@ Argo CD then manages platform components and applications from Git.
 | `apps/` | Production Application manifests pointing at workload repositories |
 | `cluster/` | Argo CD, Cloudflare Tunnel, and Traefik configuration Applications |
 | `manifests/` | Platform resources managed by those Applications |
-| `terraform/` | Production bootstrap configuration and isolated local state |
-| `terraform-vm/` | Provider-independent bootstrap of a clean Linux VM over SSH |
+| [`terraform/`](terraform/README.md) | Server setup over SSH and existing Argo CD configuration, organized as separate entry points |
 | `templates/` | Starting points for workload and Helm Applications |
 | `scripts/` | Management helpers |
 
@@ -23,6 +22,12 @@ To set up a new cluster after obtaining a VM from any provider, use the
 [VM bootstrap guide](docs/vm-bootstrap.md). Terraform installs K3s, supplies
 cluster credentials, and starts Argo CD without a local Kubernetes connection.
 The existing production root and state remain separate.
+
+Enter the VM's SSH details and service credentials in
+`terraform/server/terraform.tfvars` using the provided example. From `terraform/server/`,
+run `terraform init`, `terraform plan`, and `terraform apply`. Apply connects to
+the unconfigured VM over SSH and installs the software; no VM-provider API or
+resource import is involved.
 
 ## Deploy an application
 
@@ -101,7 +106,7 @@ CI runs Terraform formatting and validation for the production root. It does
 not apply infrastructure. Application image builds and publishing belong to
 each workload repository.
 
-From `terraform/`, run `terraform fmt -check`,
+From the relevant Terraform entry point, run `terraform fmt -check`,
 `terraform validate`, and review `terraform plan` before a bootstrap change.
 Keep state files, kubeconfigs, private keys, tunnel tokens, and real `.tfvars`
 files outside Git.

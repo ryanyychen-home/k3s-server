@@ -1,3 +1,7 @@
+# Copy this file to terraform.tfvars and fill in the values. Terraform loads
+# terraform.tfvars automatically for plan and apply. That local file is ignored
+# by Git. No VM-provider API credentials or terraform import are needed.
+#
 # Existing VM: Ubuntu 24.04 / Debian 12+, systemd, outbound Internet, SSH key
 # access, and passwordless sudo. Obtain its host public key through a trusted
 # provider console. Use a separate working directory/backend for each VM.
@@ -14,8 +18,15 @@ k3s_version = "v1.34.3+k3s1"
 github_app_id          = "123456"
 github_installation_id = "12345678"
 
+# These values are installed as Kubernetes Secrets. Their variables are
+# ephemeral: their values are excluded from Terraform's saved plan and state.
+# Paste the complete GitHub App PEM between the two PEM delimiter lines below.
+github_app_private_key = <<-PEM
+REPLACE_WITH_COMPLETE_GITHUB_APP_PRIVATE_KEY
+PEM
+
+cloudflare_tunnel_token = "REPLACE_WITH_EXISTING_TUNNEL_TOKEN"
+mahjong_admin_password  = "REPLACE_WITH_APPLICATION_ADMIN_PASSWORD"
+
 # Increment after changing secrets, or to rerun readiness checks.
 bootstrap_revision = "1"
-
-# Supply these ephemeral secrets using TF_VAR_* environment variables:
-# github_app_private_key, cloudflare_tunnel_token, mahjong_admin_password.

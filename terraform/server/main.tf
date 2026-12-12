@@ -1,5 +1,5 @@
 locals {
-  argocd = yamldecode(file("${path.module}/../cluster/argocd.yaml"))
+  argocd = yamldecode(file("${path.module}/../../cluster/argocd.yaml"))
   roots = {
     for name in ["apps", "cluster"] : name => {
       apiVersion = "argoproj.io/v1alpha1"
@@ -32,7 +32,7 @@ locals {
     github_installation_id = var.github_installation_id
     health_timeout_seconds = var.health_timeout_seconds
     # Apply before Argo CD so Traefik never exposes host web ports during startup.
-    traefik = yamldecode(file("${path.module}/../manifests/traefik/helmchartconfig.yaml"))
+    traefik = yamldecode(file("${path.module}/../../manifests/traefik/helmchartconfig.yaml"))
   }
 }
 

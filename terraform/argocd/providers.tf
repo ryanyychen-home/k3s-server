@@ -1,7 +1,7 @@
 terraform {
   required_version = ">= 1.6.0"
 
-  # Production state was relocated intact from environments/ovhcloud/terraform.
+  # Existing Argo CD state was moved intact into this dedicated entry point.
   # State is ignored by Git. Use this management computer until it is migrated.
   backend "local" {
     path = "ovhcloud.tfstate"

@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        root: [terraform, terraform-vm]
+        root: [terraform/argocd, terraform/server]
     defaults:
       run:
         working-directory: ${{ matrix.root }}
@@ -26,7 +26,7 @@ jobs:
       - run: terraform fmt -check -recursive
       - run: terraform init -backend=false
       - run: terraform validate
-      - if: matrix.root == 'terraform-vm'
+      - if: matrix.root == 'terraform/server'
         run: terraform test
-      - if: matrix.root == 'terraform-vm'
+      - if: matrix.root == 'terraform/server'
         run: python3 -m unittest discover -s tests -p 'test_*.py' -v

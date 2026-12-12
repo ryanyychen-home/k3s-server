@@ -35,7 +35,7 @@ root Applications were updated in place before the old directories were removed.
 
 A protected pre-migration copy of the state and management settings is at
 `C:/Users/Ryan/.kube/k3s-layout-20261210/`. The active state is now
-`terraform/ovhcloud.tfstate`; the standard protected state backup remains
+`terraform/argocd/ovhcloud.tfstate`; the standard protected state backup remains
 `C:/Users/Ryan/.kube/ovhcloud-bootstrap.tfstate`.
 
 ## Recovery

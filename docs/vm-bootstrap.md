@@ -4,13 +4,13 @@ The workflow passed a [fresh Ubuntu VM integration test](vm-bootstrap-verificati
 on December 12, 2026. That report records the tested versions, results, and external
 integrations that were isolated from the test.
 
-The cloud-specific step ends at obtaining a VM. The `terraform-vm/` root connects
+The cloud-specific step ends at obtaining a VM. The `terraform/server/` root connects
 over SSH and sets up the OS dependencies, host firewall, K3s, cluster credentials,
 Argo CD, and both GitOps roots. It does not use OVH, Hyper-V, or other VM-provider APIs.
 No local kubectl, Helm, kubeconfig, or Kubernetes API tunnel is needed to bootstrap.
 
 This is a new-cluster entry point. The existing OVH cluster remains managed by
-`terraform/` and its existing `ovhcloud.tfstate`. Do not apply this new root to that
+`terraform/argocd/` and its existing `ovhcloud.tfstate`. Do not apply this new root to that
 cluster: it deliberately refuses to adopt an existing unmanaged K3s installation.
 
 ## Inputs and account wiring
@@ -50,33 +50,32 @@ application set requires a corresponding Git revision or repository configuratio
 
 ## Run
 
-Use Terraform 1.10+ on the management computer. From `terraform-vm/`, copy
-`terraform.tfvars.example` to `terraform.tfvars` and fill in the non-secret inputs.
+Use Terraform 1.10+ on the management computer. From `terraform/server/`, copy
+`terraform.tfvars.example` to `terraform.tfvars` and fill in the SSH details,
+version, and service credentials. Terraform loads this file automatically for
+both plan and apply; no environment-variable setup is required.
 Select a supported K3s release before deployment; the example is a syntax example,
 not an automatically maintained release recommendation.
 
-In PowerShell, load credentials from protected files outside Git:
+Then run from `terraform/server/`:
 
-```powershell
-$env:TF_VAR_github_app_private_key = Get-Content -Raw 'C:/secure/github-app.pem'
-$env:TF_VAR_cloudflare_tunnel_token = (Get-Content -Raw 'C:/secure/tunnel-token.txt').Trim()
-$env:TF_VAR_mahjong_admin_password = (Get-Content -Raw 'C:/secure/mahjong-admin.txt').TrimEnd("`r", "`n")
-
+```sh
 terraform init
 terraform plan -out=vm.tfplan
 terraform apply vm.tfplan
 ```
 
-Keep those environment variables available for both plan and apply; ephemeral
-values must be supplied again when applying a saved plan. Clear them when finished:
+`plan` previews the bootstrap invocation; it does not connect to the VM or discover
+its installed software. `apply` uses the configured SSH connection to upload and
+execute the bootstrap. You supply an existing, unconfigured VM: no OVH account
+connection, VPS resource, or Terraform import is involved.
 
-```powershell
-Remove-Item Env:TF_VAR_github_app_private_key
-Remove-Item Env:TF_VAR_cloudflare_tunnel_token
-Remove-Item Env:TF_VAR_mahjong_admin_password
-```
+Keep `terraform.tfvars` available when applying a saved plan. The ephemeral secret
+values are read again from that local file rather than stored in the plan.
+The local variables file is ignored by Git. As an alternative, omit secret entries
+from that file and supply the corresponding `TF_VAR_*` environment variables.
 
-The default state is `terraform-vm/vm.tfstate`, ignored by Git. Use a separate
+The default state is `terraform/server/vm.tfstate`, ignored by Git. Use a separate
 checkout/working directory and state backend for each VM. For an externally managed
 backend, configure that backend before the first apply. Do not reuse or merge the
 desktop or existing OVH state. This change does not migrate either existing state.

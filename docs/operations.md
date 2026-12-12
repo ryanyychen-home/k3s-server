@@ -6,7 +6,7 @@
 | SSH alias / Kubernetes node | `ovhcloud` |
 | Kubeconfig / context | `~/.kube/ovhcloud.yaml` / `ovhcloud` |
 | API endpoint in local kubeconfig | `https://127.0.0.1:16443` over SSH |
-| Terraform root | `terraform/` |
+| Argo CD Terraform root | `terraform/argocd/` |
 | Terraform state | Local `ovhcloud.tfstate`, excluded from Git |
 | Platform / app roots | `cluster/`, `apps/` |
 | Existing Cloudflare tunnel | `k3s-server`, ID `4c57fa4e-69ac-4283-852d-31b4f6139ffb` |
@@ -52,8 +52,8 @@ For a **new VM**, use the provider-independent
 [SSH bootstrap workflow](vm-bootstrap.md). The commands below describe the
 existing production root, which expects a working cluster and local kubeconfig.
 
-Use the top-level `terraform/` directory for production. It reads the
-Argo CD chart and values from `../cluster/argocd.yaml`. Copy
+Use `terraform/argocd/` for the existing production Argo CD resources. It reads
+the chart and values from `../../cluster/argocd.yaml`. Copy
 `terraform.tfvars.example` to `terraform.tfvars` when preparing a management
 client, then confirm the kubeconfig and context before planning.
 

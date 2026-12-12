@@ -1,7 +1,7 @@
 locals {
   # Reuse the Git-managed Argo CD Application's chart and values for the
   # initial Terraform-managed installation.
-  argocd_application = yamldecode(file("${path.module}/../cluster/argocd.yaml"))
+  argocd_application = yamldecode(file("${path.module}/../../cluster/argocd.yaml"))
 
   # The argocd-apps chart renders separate roots for platform Helm installs
   # and external application repositories after Argo CD's CRDs exist.
