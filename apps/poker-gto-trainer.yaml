@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: poker-gto-trainer
+  namespace: argocd
+  annotations:
+    link.argocd.argoproj.io/external-link: https://poker.uuchen.dev
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/ryanyychen-home/poker-gto-trainer.git
+    targetRevision: main
+    path: k8s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: poker-gto-trainer
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ApplyOutOfSyncOnly=true
