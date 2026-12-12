@@ -737,7 +737,7 @@
         "spec": {
           "id": 7,
           "title": "Data Loading Latency",
-          "subtitle": "Median and p95 for /api/state. Empty when no data-loading requests occur.",
+          "subtitle": "Rolling 1h median and p95; blank when there are no data-loading requests.",
           "description": "",
           "links": [],
           "transparent": false,
@@ -758,7 +758,7 @@
                         "name": "prometheus"
                       },
                       "spec": {
-                        "expr": "histogram_quantile(0.50, sum by (le) (rate(mahjong_http_request_duration_seconds_bucket{job=\"mahjong-tracker\",route=\"/api/state\",method=\"GET\"}[$__rate_interval])))",
+                        "expr": "histogram_quantile(0.50, sum by (le) (rate(mahjong_http_request_duration_seconds_bucket{job=\"mahjong-tracker\",route=\"/api/state\",method=\"GET\"}[1h])))",
                         "legendFormat": "Median",
                         "range": true,
                         "instant": false
@@ -779,7 +779,7 @@
                         "name": "prometheus"
                       },
                       "spec": {
-                        "expr": "histogram_quantile(0.95, sum by (le) (rate(mahjong_http_request_duration_seconds_bucket{job=\"mahjong-tracker\",route=\"/api/state\",method=\"GET\"}[$__rate_interval])))",
+                        "expr": "histogram_quantile(0.95, sum by (le) (rate(mahjong_http_request_duration_seconds_bucket{job=\"mahjong-tracker\",route=\"/api/state\",method=\"GET\"}[1h])))",
                         "legendFormat": "95th Percentile",
                         "range": true,
                         "instant": false
@@ -821,7 +821,7 @@
                     "drawStyle": "line",
                     "lineWidth": 2,
                     "fillOpacity": 8,
-                    "showPoints": "never",
+                    "showPoints": "auto",
                     "spanNulls": false
                   }
                 },
@@ -836,7 +836,7 @@
         "spec": {
           "id": 8,
           "title": "Score Saving Latency",
-          "subtitle": "Median and p95 for score-save requests. Empty until scores are submitted.",
+          "subtitle": "Rolling 1h median and p95; blank when there are no score-save requests.",
           "description": "",
           "links": [],
           "transparent": false,
@@ -857,7 +857,7 @@
                         "name": "prometheus"
                       },
                       "spec": {
-                        "expr": "histogram_quantile(0.50, sum by (le) (rate(mahjong_http_request_duration_seconds_bucket{job=\"mahjong-tracker\",route=\"/api/sessions/:id/result\",method=\"POST\"}[$__rate_interval])))",
+                        "expr": "histogram_quantile(0.50, sum by (le) (rate(mahjong_http_request_duration_seconds_bucket{job=\"mahjong-tracker\",route=\"/api/sessions/:id/result\",method=\"POST\"}[1h])))",
                         "legendFormat": "Median",
                         "range": true,
                         "instant": false
@@ -878,7 +878,7 @@
                         "name": "prometheus"
                       },
                       "spec": {
-                        "expr": "histogram_quantile(0.95, sum by (le) (rate(mahjong_http_request_duration_seconds_bucket{job=\"mahjong-tracker\",route=\"/api/sessions/:id/result\",method=\"POST\"}[$__rate_interval])))",
+                        "expr": "histogram_quantile(0.95, sum by (le) (rate(mahjong_http_request_duration_seconds_bucket{job=\"mahjong-tracker\",route=\"/api/sessions/:id/result\",method=\"POST\"}[1h])))",
                         "legendFormat": "95th Percentile",
                         "range": true,
                         "instant": false
@@ -920,7 +920,7 @@
                     "drawStyle": "line",
                     "lineWidth": 2,
                     "fillOpacity": 8,
-                    "showPoints": "never",
+                    "showPoints": "auto",
                     "spanNulls": false
                   }
                 },
