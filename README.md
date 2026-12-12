@@ -16,7 +16,7 @@ separately.
 | `manifests/` | Platform resources managed by those Applications |
 | [`terraform/argocd/`](terraform/README.md) | Argo CD installation and GitOps root Applications in an existing cluster |
 | `templates/` | Starting points for workload and Helm Applications |
-| `scripts/` | Management helpers |
+| `scripts/` | GitHub App credential setup and rotation helper |
 
 See the [OVH Cloud operations guide](docs/operations.md) for server
 access, Terraform state, and backups. The [desktop retirement notes](docs/desktop-retirement.md)
@@ -71,7 +71,7 @@ Argo CD and protected by Cloudflare Access.
 Prometheus monitoring is deployed through Argo CD and available at
 [prometheus.uuchen.dev](https://prometheus.uuchen.dev) behind Cloudflare Access. See the
 [monitoring guide](docs/monitoring.md) for access, collected metrics, and resource
-limits. Grafana and alert notifications are not configured.
+limits. Alert notifications are not configured.
 
 Keep the SSH forward running in a separate terminal:
 
