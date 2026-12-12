@@ -1,0 +1,125 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: grafana
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://grafana-community.github.io/helm-charts
+      chart: grafana
+      targetRevision: 15.0.0
+      helm:
+        releaseName: grafana
+        valuesObject:
+          replicas: 1
+          deploymentStrategy:
+            type: Recreate
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          env:
+            GOMEMLIMIT: 384MiB
+            GOMAXPROCS: "1"
+          persistence:
+            enabled: true
+            storageClassName: local-path
+            size: 1Gi
+          initChownData:
+            enabled: false
+          rbac:
+            create: false
+          automountServiceAccountToken: false
+          testFramework:
+            enabled: false
+          admin:
+            existingSecret: grafana-admin
+            userKey: admin-user
+            passwordKey: admin-password
+          service:
+            type: ClusterIP
+          ingress:
+            enabled: true
+            ingressClassName: traefik
+            hosts: [grafana.uuchen.dev]
+            path: /
+            pathType: Prefix
+          grafana.ini:
+            server:
+              domain: grafana.uuchen.dev
+              root_url: https://grafana.uuchen.dev
+            security:
+              cookie_secure: true
+              cookie_samesite: lax
+              disable_gravatar: true
+            auth:
+              disable_login_form: true
+            auth.anonymous:
+              enabled: false
+            auth.proxy:
+              enabled: true
+              header_name: Cf-Access-Authenticated-User-Email
+              header_property: email
+              auto_sign_up: true
+              # Requests come through the private Traefik pod network.
+              whitelist: 10.42.0.0/16
+            users:
+              allow_sign_up: false
+              auto_assign_org_role: Editor
+            analytics:
+              reporting_enabled: false
+              check_for_updates: false
+              check_for_plugin_updates: false
+            unified_alerting:
+              enabled: false
+            plugins:
+              preinstall_disabled: true
+            dashboards:
+              min_refresh_interval: 60s
+              default_home_dashboard_path: /var/lib/grafana/dashboards/default/vm-overview.json
+          datasources:
+            datasources.yaml:
+              apiVersion: 1
+              datasources:
+                - name: Prometheus
+                  uid: prometheus
+                  type: prometheus
+                  access: proxy
+                  url: http://prometheus-server.monitoring.svc.cluster.local
+                  isDefault: true
+                  editable: false
+                  jsonData:
+                    timeInterval: 60s
+                    httpMethod: POST
+          dashboardProviders:
+            dashboardproviders.yaml:
+              apiVersion: 1
+              providers:
+                - name: default
+                  orgId: 1
+                  folder: Home Server
+                  type: file
+                  disableDeletion: true
+                  allowUiUpdates: false
+                  updateIntervalSeconds: 60
+                  options:
+                    path: /var/lib/grafana/dashboards/default
+          dashboardsConfigMaps:
+            default: grafana-dashboard
+    - repoURL: https://github.com/ryanyychen-home/k3s-server.git
+      targetRevision: main
+      path: manifests/grafana
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

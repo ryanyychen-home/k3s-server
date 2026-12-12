@@ -3,8 +3,8 @@
 Argo CD deploys the pinned Prometheus community Helm chart from
 [`cluster/prometheus.yaml`](../cluster/prometheus.yaml) into `monitoring`.
 The chart includes Prometheus, its configuration reloader, node-exporter, and
-kube-state-metrics. Grafana, Alertmanager, Pushgateway, and Prometheus Operator
-are not installed.
+kube-state-metrics. A separate lean Grafana Application provides dashboards.
+Alertmanager, Pushgateway, and Prometheus Operator are not installed.
 
 ## Resource and storage budget
 
@@ -14,9 +14,10 @@ are not installed.
 | Configuration reloader | 5m / 50m | 16 MiB / 32 MiB |
 | node-exporter, per node | 10m / 100m | 32 MiB / 64 MiB |
 | kube-state-metrics | 10m / 100m | 32 MiB / 96 MiB |
+| Grafana | 50m / 500m | 128 MiB / 512 MiB |
 
-For the current single node, requests total 125m CPU and 336 MiB RAM; container
-memory limits total 704 MiB. These are scheduling requests and ceilings, not
+For the current single node, requests total 175m CPU and 464 MiB RAM; container
+memory limits total 1,216 MiB. These are scheduling requests and ceilings, not
 expected steady usage. Prometheus has a 400 MiB Go memory target and
 `GOMAXPROCS=1`, with at most two concurrent queries and a 500,000-sample query limit.
 
@@ -50,6 +51,42 @@ not routed through the app's public Ingress. Request labels use route templates,
 not player/session IDs or query strings. No alert notifications are configured.
 
 ## Browser access
+
+### Grafana dashboards
+
+Open [VM overview](https://grafana.uuchen.dev/d/vm-overview) for CPU, RAM,
+root disk usage, network throughput, load average, and disk throughput. This is
+the home dashboard. The separate [Mahjong application dashboard](https://grafana.uuchen.dev/d/mahjong-app)
+shows traffic, HTTP 4xx/5xx errors, median/p95 latency, SQLite errors, app memory,
+and scrape health. Kubernetes health probes are excluded from traffic and latency.
+Latency is empty until application requests occur; it is not fabricated as zero.
+
+Cloudflare Access uses the same owner-only email/PIN policy and one-week session
+as Prometheus. Grafana trusts the authenticated email header from the private
+Traefik pod network; anonymous access is disabled. A NetworkPolicy restricts
+Grafana ingress to Traefik. The origin still relies on the existing Cloudflare
+tunnel and blocked public VPS web ports. No additional Grafana login is needed.
+The Cloudflare `Grafana` Access application is dashboard-managed; keep it enabled
+before deploying the hostname route. Do not add bypass policies or public paths.
+
+`cluster/grafana.yaml` pins the Helm chart and configures the existing internal
+Prometheus data source. Dashboard JSON and NetworkPolicy live under
+`manifests/grafana/`. Both dashboards refresh once per minute. One Grafana
+container runs without sidecars, extra plugins, or an alerting engine. Its 1 GiB
+local-path PVC stores users, preferences, and dashboards created in the UI;
+Prometheus retains the actual metrics. The Go memory target is 384 MiB.
+
+The provisioned dashboards are managed in Git. To customize them, edit their JSON
+or save a copy in Grafana; the Cloudflare-authenticated user receives the Grafana
+Editor role. UI-created dashboards persist on the PVC but are not automatically
+written back to Git. The recovery admin password is generated once into the
+`monitoring/grafana-admin` Secret and is not committed. To retrieve it for recovery:
+
+```sh
+kubectl --kubeconfig ~/.kube/ovhcloud.yaml --context ovhcloud -n monitoring get secret grafana-admin -o jsonpath='{.data.admin-password}' | base64 --decode
+```
+
+### Prometheus query interface
 
 Open [prometheus.uuchen.dev](https://prometheus.uuchen.dev). Cloudflare Access
 protects the entire hostname, including the UI and HTTP API, using the same

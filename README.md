@@ -64,6 +64,10 @@ Cloudflare Access. The apex `uuchen.dev` is independent of this wildcard route.
 
 ## Manage and verify production
 
+Grafana's [VM overview](https://grafana.uuchen.dev/d/vm-overview) and separate
+[Mahjong dashboard](https://grafana.uuchen.dev/d/mahjong-app) are deployed through
+Argo CD and protected by Cloudflare Access.
+
 Prometheus monitoring is deployed through Argo CD and available at
 [prometheus.uuchen.dev](https://prometheus.uuchen.dev) behind Cloudflare Access. See the
 [monitoring guide](docs/monitoring.md) for access, collected metrics, and resource
