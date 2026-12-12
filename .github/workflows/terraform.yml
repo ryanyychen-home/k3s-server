@@ -12,12 +12,9 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        root: [terraform/argocd, terraform/server]
     defaults:
       run:
-        working-directory: ${{ matrix.root }}
+        working-directory: terraform/argocd
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3
@@ -26,7 +23,3 @@ jobs:
       - run: terraform fmt -check -recursive
       - run: terraform init -backend=false
       - run: terraform validate
-      - if: matrix.root == 'terraform/server'
-        run: terraform test
-      - if: matrix.root == 'terraform/server'
-        run: python3 -m unittest discover -s tests -p 'test_*.py' -v

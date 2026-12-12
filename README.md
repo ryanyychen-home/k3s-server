@@ -3,6 +3,10 @@
 GitOps configuration for the OVH Cloud server. Terraform bootstraps Argo CD;
 Argo CD then manages platform components and applications from Git.
 
+Terraform uses the standard Kubernetes and Helm providers for software inside an
+existing cluster. K3s installation, upgrades, and host configuration are managed
+separately.
+
 ## Repository layout
 
 | Path | Purpose |
@@ -10,7 +14,7 @@ Argo CD then manages platform components and applications from Git.
 | `apps/` | Production Application manifests pointing at workload repositories |
 | `cluster/` | Argo CD, Cloudflare Tunnel, and Traefik configuration Applications |
 | `manifests/` | Platform resources managed by those Applications |
-| [`terraform/`](terraform/README.md) | Server setup over SSH and existing Argo CD configuration, organized as separate entry points |
+| [`terraform/argocd/`](terraform/README.md) | Argo CD installation and GitOps root Applications in an existing cluster |
 | `templates/` | Starting points for workload and Helm Applications |
 | `scripts/` | Management helpers |
 
@@ -18,16 +22,10 @@ See the [OVH Cloud operations guide](docs/operations.md) for server
 access, Terraform state, and backups. The [desktop retirement notes](docs/desktop-retirement.md)
 record the retired server and its recovery requirements.
 
-To set up a new cluster after obtaining a VM from any provider, use the
-[VM bootstrap guide](docs/vm-bootstrap.md). Terraform installs K3s, supplies
-cluster credentials, and starts Argo CD without a local Kubernetes connection.
-The existing production root and state remain separate.
-
-Enter the VM's SSH details and service credentials in
-`terraform/server/terraform.tfvars` using the provided example. From `terraform/server/`,
-run `terraform init`, `terraform plan`, and `terraform apply`. Apply connects to
-the unconfigured VM over SSH and installs the software; no VM-provider API or
-resource import is involved.
+For a new cluster, install and configure K3s separately, then configure the
+kubeconfig path and context in `terraform/argocd/terraform.tfvars`. Terraform
+connects to the Kubernetes API to install Argo CD and its GitOps roots. See the
+[Terraform guide](terraform/README.md) for prerequisites and commands.
 
 ## Deploy an application
 
@@ -106,7 +104,7 @@ CI runs Terraform formatting and validation for the production root. It does
 not apply infrastructure. Application image builds and publishing belong to
 each workload repository.
 
-From the relevant Terraform entry point, run `terraform fmt -check`,
+From `terraform/argocd/`, run `terraform fmt -check`,
 `terraform validate`, and review `terraform plan` before a bootstrap change.
 Keep state files, kubeconfigs, private keys, tunnel tokens, and real `.tfvars`
 files outside Git.

@@ -48,9 +48,9 @@ Keep credentials, private keys, tokens, state, and database copies outside Git.
 
 ## Terraform bootstrap
 
-For a **new VM**, use the provider-independent
-[SSH bootstrap workflow](vm-bootstrap.md). The commands below describe the
-existing production root, which expects a working cluster and local kubeconfig.
+Terraform expects a working K3s cluster and a local kubeconfig. Provision the VM,
+install K3s, and configure host access separately. The commands below manage
+Argo CD and its GitOps roots inside the existing cluster.
 
 Use `terraform/argocd/` for the existing production Argo CD resources. It reads
 the chart and values from `../../cluster/argocd.yaml`. Copy

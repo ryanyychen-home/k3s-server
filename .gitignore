@@ -6,7 +6,6 @@ crash.log
 *.tfvars
 *.tfvars.json
 !terraform/argocd/terraform.tfvars.example
-!terraform/server/terraform.tfvars.example
 __pycache__/
 
 # Local Kubernetes credentials and private key material
