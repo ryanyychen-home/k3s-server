@@ -1467,7 +1467,7 @@
                         "name": "prometheus"
                       },
                       "spec": {
-                        "expr": "sum(mahjong_storage_used_bytes{job=\"mahjong-tracker\",area=~\"data|backups\"}) / 1e9",
+                        "expr": "sum(mahjong_storage_used_bytes{job=\"mahjong-tracker\",area=~\"data|backups\"})",
                         "instant": true,
                         "range": false
                       }
@@ -1499,8 +1499,8 @@
               },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "suffix: GB",
-                  "decimals": 3,
+                  "unit": "decbytes",
+                  "decimals": 2,
                   "noValue": "No Data",
                   "color": {
                     "mode": "fixed",
