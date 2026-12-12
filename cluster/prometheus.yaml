@@ -1,0 +1,188 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: prometheus
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://prometheus-community.github.io/helm-charts
+    chart: prometheus
+    targetRevision: 31.2.0
+    helm:
+      releaseName: prometheus
+      valuesObject:
+        alertmanager:
+          enabled: false
+        prometheus-pushgateway:
+          enabled: false
+        configmapReload:
+          prometheus:
+            resources:
+              requests:
+                cpu: 5m
+                memory: 16Mi
+              limits:
+                cpu: 50m
+                memory: 32Mi
+        server:
+          replicaCount: 1
+          statefulSet:
+            enabled: true
+          ingress:
+            enabled: false
+          service:
+            type: ClusterIP
+          global:
+            scrape_interval: 60s
+            scrape_timeout: 10s
+            evaluation_interval: 60s
+          retention: 7d
+          # Leave space on the volume for the WAL and current head chunks.
+          retentionSize: 4GB
+          persistentVolume:
+            enabled: true
+            storageClass: local-path
+            size: 5Gi
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          env:
+            - name: GOMEMLIMIT
+              value: 400MiB
+            - name: GOMAXPROCS
+              value: "1"
+          extraArgs:
+            query.max-concurrency: "2"
+            query.max-samples: "500000"
+        prometheus-node-exporter:
+          enabled: true
+          # Read host mounts without binding a listener to the VPS network.
+          hostNetwork: false
+          hostPID: false
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+        kube-state-metrics:
+          enabled: true
+          collectors:
+            - cronjobs
+            - daemonsets
+            - deployments
+            - jobs
+            - nodes
+            - persistentvolumeclaims
+            - pods
+            - statefulsets
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 96Mi
+        # Explicit jobs below keep discovery and stored series bounded. Avoid
+        # automatic scraping of every annotated pod/service or absent components.
+        scrapeConfigs:
+          prometheus:
+            enabled: false
+          kubernetes-api-servers:
+            enabled: false
+          kubernetes-nodes:
+            enabled: false
+          kubernetes-nodes-cadvisor:
+            enabled: false
+          kubernetes-service-endpoints:
+            enabled: false
+          kubernetes-service-endpoints-slow:
+            enabled: false
+          prometheus-pushgateway:
+            enabled: false
+          kubernetes-services:
+            enabled: false
+          kubernetes-pods:
+            enabled: false
+          kubernetes-pods-slow:
+            enabled: false
+        serverFiles:
+          prometheus.yml:
+            scrape_configs:
+              - job_name: prometheus
+                static_configs:
+                  - targets: [localhost:9090]
+              - job_name: node-exporter
+                sample_limit: 5000
+                static_configs:
+                  - targets: [prometheus-prometheus-node-exporter.monitoring.svc.cluster.local:9100]
+              - job_name: kube-state-metrics
+                sample_limit: 10000
+                static_configs:
+                  - targets: [prometheus-kube-state-metrics.monitoring.svc.cluster.local:8080]
+              - job_name: kubelet
+                sample_limit: 10000
+                scheme: https
+                bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+                tls_config:
+                  ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+                kubernetes_sd_configs:
+                  - role: node
+                relabel_configs:
+                  - source_labels: [__meta_kubernetes_node_name]
+                    target_label: instance
+                metric_relabel_configs:
+                  - source_labels: [__name__]
+                    action: keep
+                    regex: kubelet_running_.*|kubelet_volume_stats_.*|kubelet_node_name|kubelet_runtime_operations_errors_total
+              - job_name: cadvisor
+                sample_limit: 10000
+                metrics_path: /metrics/cadvisor
+                scheme: https
+                bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+                tls_config:
+                  ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+                kubernetes_sd_configs:
+                  - role: node
+                relabel_configs:
+                  - source_labels: [__meta_kubernetes_node_name]
+                    target_label: instance
+                metric_relabel_configs:
+                  - source_labels: [__name__]
+                    action: keep
+                    regex: container_cpu_usage_seconds_total|container_cpu_cfs_.*|container_memory_working_set_bytes|container_memory_rss|container_spec_memory_limit_bytes|container_network_receive_bytes_total|container_network_transmit_bytes_total|container_fs_usage_bytes|container_fs_limit_bytes|container_start_time_seconds
+              - job_name: cluster-components
+                sample_limit: 10000
+                kubernetes_sd_configs:
+                  - role: pod
+                    namespaces:
+                      names: [kube-system, cloudflare]
+                relabel_configs:
+                  - source_labels: [__meta_kubernetes_namespace, __meta_kubernetes_pod_label_app_kubernetes_io_name, __meta_kubernetes_pod_container_port_name]
+                    action: keep
+                    regex: kube-system;traefik;metrics|cloudflare;cloudflared;metrics
+                  - source_labels: [__meta_kubernetes_pod_phase]
+                    action: keep
+                    regex: Running
+                  - source_labels: [__meta_kubernetes_pod_label_app_kubernetes_io_name]
+                    target_label: job
+                  - source_labels: [__meta_kubernetes_namespace]
+                    target_label: namespace
+                  - source_labels: [__meta_kubernetes_pod_name]
+                    target_label: pod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
