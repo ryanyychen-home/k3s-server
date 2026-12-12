@@ -1,0 +1,34 @@
+# managed-by=spike-recorder-v1
+[Unit]
+Description=Temporary load spike recorder
+After=local-fs.target
+
+[Service]
+Type=notify
+NotifyAccess=main
+ExecStart=/usr/bin/python3 -B /opt/spike-recorder/recorder.py
+ExecReload=/bin/kill -USR1 $MAINPID
+Restart=on-failure
+RestartSec=10
+Nice=19
+CPUQuota=5%
+CPUQuotaPeriodSec=1s
+MemoryMax=64M
+IOSchedulingClass=idle
+UMask=0077
+ProtectSystem=strict
+ReadWritePaths=/var/log/spike-recorder
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+PrivateNetwork=true
+NoNewPrivileges=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH CAP_SYS_PTRACE
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target

@@ -16,7 +16,7 @@ separately.
 | `manifests/` | Platform resources managed by those Applications |
 | [`terraform/argocd/`](terraform/README.md) | Argo CD installation and GitOps root Applications in an existing cluster |
 | `templates/` | Starting points for workload and Helm Applications |
-| `scripts/` | GitHub App credential setup and rotation helper |
+| `scripts/` | GitHub App credential helper and optional temporary diagnostics |
 
 See the [OVH Cloud operations guide](docs/operations.md) for server
 access, Terraform state, and backups. The [desktop retirement notes](docs/desktop-retirement.md)
@@ -63,6 +63,11 @@ configuration is managed by the K3s HelmChartConfig. Argo CD is protected by
 Cloudflare Access. The apex `uuchen.dev` is independent of this wildcard route.
 
 ## Manage and verify production
+
+For temporary per-process evidence around short load bursts, see the
+[load spike recorder guide](docs/spike-recorder.md). It is installed explicitly
+on the host, has strict resource/retention limits, and includes a one-command
+uninstaller. Argo CD does not install or restart it.
 
 Grafana's [VM Overview](https://grafana.uuchen.dev/d/vm-overview) and separate
 [Mahjong Tracker dashboard](https://grafana.uuchen.dev/d/mahjong-app) are deployed through
