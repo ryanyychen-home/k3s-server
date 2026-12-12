@@ -29,8 +29,15 @@ spec:
           replicaCount: 1
           statefulSet:
             enabled: true
+          baseURL: https://prometheus.uuchen.dev
           ingress:
-            enabled: false
+            enabled: true
+            ingressClassName: traefik
+            hosts:
+              - prometheus.uuchen.dev
+            path: /
+            pathType: Prefix
+            tls: []
           service:
             type: ClusterIP
           global:

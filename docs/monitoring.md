@@ -49,10 +49,25 @@ every 60 seconds, with a 2,000-sample limit. This separate ClusterIP Service is
 not routed through the app's public Ingress. Request labels use route templates,
 not player/session IDs or query strings. No alert notifications are configured.
 
-## Private access
+## Browser access
 
-Prometheus has only a ClusterIP Service and no Ingress, NodePort, public DNS entry,
-or Cloudflare tunnel route. node-exporter does not use host networking or host ports.
+Open [prometheus.uuchen.dev](https://prometheus.uuchen.dev). Cloudflare Access
+protects the entire hostname, including the UI and HTTP API, using the same
+`Only Me` policy as Argo CD. Sign in as `ryan.yychen@gmail.com` using the emailed
+one-time PIN. The application session duration is one week, matching Argo CD.
+There is no separate Prometheus username or password.
+
+The `Prometheus` Access application is configured in Cloudflare's dashboard;
+Argo CD manages the hostname-specific Traefik Ingress in `cluster/prometheus.yaml`.
+The existing wildcard DNS/tunnel route delivers requests to internal Traefik.
+Keep the Access application enabled before enabling or restoring this Ingress.
+Do not add public path overrides or bypass policies.
+
+The Prometheus Service remains ClusterIP; no NodePort or VPS port is opened.
+node-exporter does not use host networking or host ports. Mahjong's separate
+metrics Service remains internal and is not routed by either public Ingress.
+
+## SSH fallback
 
 Run this from your management computer and leave it running:
 
