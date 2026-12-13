@@ -50,6 +50,13 @@ every 60 seconds, with a 2,000-sample limit. This separate ClusterIP Service is
 not routed through the app's public Ingress. Request labels use route templates,
 not player/session IDs or query strings. No alert notifications are configured.
 
+RangeLab uses the pinned official nginx exporter (1.5.4) as a sidecar. Prometheus
+scrapes `/metrics` on `poker-gto-trainer-metrics.poker-gto-trainer.svc.cluster.local:9091`
+every 60 seconds, with a 2,000-sample limit. nginx raw status listens only on
+loopback port 8082. Neither endpoint is exposed through the app's public Ingress.
+The exporter requests 5m CPU / 16 MiB and is limited to 50m / 64 MiB; it runs
+without root, dropped capabilities and a read-only filesystem.
+
 ## Browser access
 
 ### Grafana dashboards
@@ -63,6 +70,16 @@ current total storage usage. Kubernetes health probes and static files are
 excluded from API traffic and latency.
 Latency is empty until application requests occur; it is not fabricated as zero.
 
+The [RangeLab Poker Trainer dashboard](https://grafana.uuchen.dev/d/poker-app)
+shows app/exporter availability, origin requests and 5xx failures in the selected
+range, P50/P95 response times, request rate, 4xx/5xx rates, request/response body
+bandwidth, nginx connections, and web/exporter container CPU, memory and restarts.
+Origin traffic/latency come from Traefik's exact poker Service, excluding kubelet
+probes and exporter scrapes. nginx's raw counter includes those internal requests
+and is not used as player traffic. Cloudflare/browser cache hits and client-side
+hands, decisions and scores are not observed. Connections are not active players.
+Empty latency remains empty, and missing telemetry is not presented as healthy.
+
 Cloudflare Access uses the same owner-only email/PIN policy and one-week session
 as Prometheus. Grafana trusts the authenticated email header from the private
 Traefik pod network; anonymous access is disabled. A NetworkPolicy restricts
@@ -73,7 +90,7 @@ before deploying the hostname route. Do not add bypass policies or public paths.
 
 `cluster/grafana.yaml` pins the Helm chart and configures the existing internal
 Prometheus data source. Dashboard JSON and NetworkPolicy live under
-`manifests/grafana/`. Both dashboards refresh once per minute. One Grafana
+`manifests/grafana/`. The dashboards refresh once per minute. One Grafana
 container runs without sidecars, extra plugins, or an alerting engine. Its 1 GiB
 local-path PVC stores users, preferences, and dashboards created in the UI;
 Prometheus retains the actual metrics. The Go memory target is 384 MiB.

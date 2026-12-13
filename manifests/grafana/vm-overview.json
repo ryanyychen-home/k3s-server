@@ -1441,6 +1441,18 @@
         "targetBlank": false,
         "includeVars": false,
         "keepTime": false
+      },
+      {
+        "title": "RangeLab Poker Trainer",
+        "type": "link",
+        "icon": "",
+        "tooltip": "",
+        "url": "/d/poker-app",
+        "tags": [],
+        "asDropdown": false,
+        "targetBlank": false,
+        "includeVars": false,
+        "keepTime": false
       }
     ],
     "liveNow": false,

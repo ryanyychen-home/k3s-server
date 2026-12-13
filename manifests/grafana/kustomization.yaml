@@ -8,5 +8,6 @@ configMapGenerator:
     files:
       - vm-overview.json
       - mahjong-app.json
+      - poker-app.json
 generatorOptions:
   disableNameSuffixHash: true

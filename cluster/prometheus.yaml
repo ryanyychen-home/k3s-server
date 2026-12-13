@@ -129,6 +129,10 @@ spec:
                 sample_limit: 2000
                 static_configs:
                   - targets: [mahjong-tracker-metrics.mahjong-tracker.svc.cluster.local:9091]
+              - job_name: poker-gto-trainer
+                sample_limit: 2000
+                static_configs:
+                  - targets: [poker-gto-trainer-metrics.poker-gto-trainer.svc.cluster.local:9091]
               - job_name: node-exporter
                 sample_limit: 5000
                 static_configs:
