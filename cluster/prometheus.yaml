@@ -26,6 +26,11 @@ spec:
                 cpu: 50m
                 memory: 32Mi
         server:
+          extraSecretMounts:
+            - name: card-wallet-metrics
+              secretName: card-wallet-metrics
+              mountPath: /etc/prometheus/card-wallet
+              readOnly: true
           replicaCount: 1
           statefulSet:
             enabled: true
@@ -133,6 +138,14 @@ spec:
                 sample_limit: 2000
                 static_configs:
                   - targets: [poker-gto-trainer-metrics.poker-gto-trainer.svc.cluster.local:9091]
+              - job_name: card-wallet
+                sample_limit: 2000
+                metrics_path: /metrics
+                authorization:
+                  type: Bearer
+                  credentials_file: /etc/prometheus/card-wallet/token
+                static_configs:
+                  - targets: [card-wallet.card-wallet.svc.cluster.local:80]
               - job_name: node-exporter
                 sample_limit: 5000
                 static_configs:

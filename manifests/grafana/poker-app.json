@@ -1842,6 +1842,18 @@
         "targetBlank": false,
         "includeVars": false,
         "keepTime": true
+      },
+      {
+        "title": "Card Wallet",
+        "type": "link",
+        "icon": "",
+        "tooltip": "",
+        "url": "/d/card-wallet-app",
+        "tags": [],
+        "asDropdown": false,
+        "targetBlank": false,
+        "includeVars": false,
+        "keepTime": true
       }
     ],
     "liveNow": false,

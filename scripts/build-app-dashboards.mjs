@@ -7,6 +7,22 @@ const directory = new URL('../manifests/grafana/', import.meta.url)
 const check = process.argv.includes('--check')
 const apps = [
   {
+    file: 'card-wallet-app.json', namespace: 'card-wallet', deployment: 'card-wallet', containers: 'web', job: 'card-wallet',
+    service: 'card-wallet-card-wallet-80@kubernetes',
+    details: 'Django and Scheduled Maintenance',
+    detailsSubtitle: 'Operational HTTP and Python metrics plus scheduled backup and cleanup status. No financial records are collected.',
+    extraHealth: '',
+    extensions: [
+      { title: 'Django Request Rate', rect: [0, 2, 12, 7] },
+      { title: 'Django Response Time', rect: [12, 2, 12, 7] },
+      { title: 'Django Server Errors', rect: [0, 9, 12, 7] },
+      { title: 'Python Process Memory', rect: [12, 9, 12, 7] },
+      { title: 'Scheduled Backup Age', rect: [0, 16, 8, 4] },
+      { title: 'Scheduled Cleanup Age', rect: [8, 16, 8, 4] },
+      { title: 'Metrics Scrape Duration', rect: [16, 16, 8, 4] },
+    ],
+  },
+  {
     file: 'mahjong-app.json', namespace: 'mahjong-tracker', deployment: 'mahjong-tracker', containers: 'app', job: 'mahjong-tracker',
     service: 'mahjong-tracker-mahjong-tracker-80@kubernetes',
     details: 'Database and Record Saving',

@@ -57,6 +57,30 @@ loopback port 8082. Neither endpoint is exposed through the app's public Ingress
 The exporter requests 5m CPU / 16 MiB and is limited to 50m / 64 MiB; it runs
 without root, dropped capabilities and a read-only filesystem.
 
+Card Wallet exports bounded Django HTTP request counts and latency by named view,
+plus Python runtime metrics. Prometheus scrapes
+`card-wallet.card-wallet.svc.cluster.local:80/metrics` every 60 seconds with a
+2,000-sample limit. The endpoint requires a bearer token; anonymous requests receive
+401, including through the public hostname. No usernames, card identifiers,
+merchants, transaction amounts, balances, or financial records are collected.
+The dashboard also reads scheduled backup/cleanup completion times from
+kube-state-metrics. Those panels exclude manually invoked backups and show
+"No scheduled success yet" before the first scheduled success.
+
+Before first deployment, or after rotating the app's `METRICS_BEARER_TOKEN`, run:
+
+```powershell
+./scripts/sync-card-wallet-metrics-secret.ps1
+```
+
+This copies only the existing app metrics token into the
+`monitoring/card-wallet-metrics` Secret. Prometheus mounts its `token` key read-only
+at `/etc/prometheus/card-wallet/token`. The script uses memory and stdin; secret
+values and manifests are never committed or written to local files. Recreate this
+Secret before restoring Prometheus on a new cluster. The Django signing key and
+account credentials are not copied. Card Wallet explicitly allows its internal
+Service DNS name so this scrape does not depend on the public ingress.
+
 ## Browser access
 
 ### Grafana dashboards
@@ -64,7 +88,8 @@ without root, dropped capabilities and a read-only filesystem.
 Open [VM Overview](https://grafana.uuchen.dev/d/vm-overview) for CPU, RAM,
 root disk usage, network throughput, load average, and disk throughput. This is
 the home dashboard. The [Mahjong Tracker](https://grafana.uuchen.dev/d/mahjong-app)
-and [RangeLab Poker Trainer](https://grafana.uuchen.dev/d/poker-app) dashboards share
+and [RangeLab Poker Trainer](https://grafana.uuchen.dev/d/poker-app) dashboards, plus
+[Card Wallet](https://grafana.uuchen.dev/d/card-wallet-app), share
 the same layout, visual styling, units, six-hour default range and one-minute refresh.
 
 ### Application dashboard standard
@@ -78,7 +103,7 @@ Every app dashboard starts with these identical sections and panel positions:
 3. **Application Resources:** memory as a percentage of configured limits,
    container CPU, current memory used/limit in bytes and current pod restarts.
 
-Shared HTTP statistics come from Traefik's exact app Service for both apps, so
+Shared HTTP statistics come from Traefik's exact app Service for every app, so
 their scopes are comparable. They include API and static-file requests at the
 origin, excluding kubelet probes, exporter scrapes and cache hits served entirely
 by Cloudflare or the browser. They are not users, hands or gameplay sessions.
