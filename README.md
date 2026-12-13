@@ -53,6 +53,7 @@ integration. See [GitHub App access](docs/github-app-access.md) for setup or rot
 | Landing | https://landing.uuchen.dev |
 | Mahjong Tracker | https://mahjong.uuchen.dev |
 | Poker GTO Trainer | https://poker.uuchen.dev |
+| Card Wallet | https://cards.uuchen.dev |
 
 The existing Cloudflare tunnel `k3s-server` routes `*.uuchen.dev` to
 `http://traefik.kube-system.svc.cluster.local:80`. New applications normally
