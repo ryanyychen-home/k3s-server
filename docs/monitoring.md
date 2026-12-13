@@ -63,22 +63,52 @@ without root, dropped capabilities and a read-only filesystem.
 
 Open [VM Overview](https://grafana.uuchen.dev/d/vm-overview) for CPU, RAM,
 root disk usage, network throughput, load average, and disk throughput. This is
-the home dashboard. The separate [Mahjong Tracker dashboard](https://grafana.uuchen.dev/d/mahjong-app)
-shows application health, save failures and successes, backup freshness, API
-traffic, HTTP errors, read/save latency, database errors, memory, restarts, and
-current total storage usage. Kubernetes health probes and static files are
-excluded from API traffic and latency.
-Latency is empty until application requests occur; it is not fabricated as zero.
+the home dashboard. The [Mahjong Tracker](https://grafana.uuchen.dev/d/mahjong-app)
+and [RangeLab Poker Trainer](https://grafana.uuchen.dev/d/poker-app) dashboards share
+the same layout, visual styling, units, six-hour default range and one-minute refresh.
 
-The [RangeLab Poker Trainer dashboard](https://grafana.uuchen.dev/d/poker-app)
-shows app/exporter availability, origin requests and 5xx failures in the selected
-range, P50/P95 response times, request rate, 4xx/5xx rates, request/response body
-bandwidth, nginx connections, and web/exporter container CPU, memory and restarts.
-Origin traffic/latency come from Traefik's exact poker Service, excluding kubelet
-probes and exporter scrapes. nginx's raw counter includes those internal requests
-and is not used as player traffic. Cloudflare/browser cache hits and client-side
-hands, decisions and scores are not observed. Connections are not active players.
-Empty latency remains empty, and missing telemetry is not presented as healthy.
+### Application dashboard standard
+
+Every app dashboard starts with these identical sections and panel positions:
+
+1. **Application Health:** internal app status, origin requests and server errors
+   in the selected range, and P95 origin response time.
+2. **Traffic and Responsiveness:** request rate, P50/P95 response time, 4xx/5xx
+   error rates and request/response body bandwidth.
+3. **Application Resources:** memory as a percentage of configured limits,
+   container CPU, current memory used/limit in bytes and current pod restarts.
+
+Shared HTTP statistics come from Traefik's exact app Service for both apps, so
+their scopes are comparable. They include API and static-file requests at the
+origin, excluding kubelet probes, exporter scrapes and cache hits served entirely
+by Cloudflare or the browser. They are not users, hands or gameplay sessions.
+Latency remains empty without observed traffic; missing telemetry is not shown
+as healthy. Current pod restart counters reset when new pods replace old ones.
+Resource totals include each app's containers and any metrics sidecars.
+
+App-specific needs belong **after** this shared baseline. Mahjong keeps successful
+and failed saves, backup freshness, actual stored-data/backup bytes, SQLite errors,
+read/save latency, reads/writes, API-only errors and Node.js RSS. Its API-only
+statistics exclude health checks and static files; they are distinct from the
+common origin panels. Poker keeps nginx connections and exporter status. Its raw
+nginx request counter includes internal requests and is not used as player traffic.
+Client-side poker hands, decisions and scores are not collected, and connections
+are not active players.
+
+`scripts/build-app-dashboards.mjs` defines the shared panel titles, sizes, order,
+queries and styling. It retains the app-specific native JSON panels by title.
+After changing the baseline, regenerate **all** app dashboards and check for drift:
+
+```sh
+node scripts/build-app-dashboards.mjs
+node scripts/build-app-dashboards.mjs --check
+```
+
+For a new app, add its namespace, deployment, container names, metrics job and
+Traefik Service to this shared builder. Add only supported app-specific panels
+below the baseline; do not invent database or scenario-access counters. Dashboard
+links preserve the selected time range when moving between apps. VM Overview
+remains an infrastructure dashboard rather than using the app template.
 
 Cloudflare Access uses the same owner-only email/PIN policy and one-week session
 as Prometheus. Grafana trusts the authenticated email header from the private
