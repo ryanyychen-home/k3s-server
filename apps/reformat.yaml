@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: reformat
+  namespace: argocd
+  annotations:
+    link.argocd.argoproj.io/external-link: https://reformat.uuchen.dev
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/ryanyychen-home/reformat.git
+    targetRevision: main
+    path: deploy/k8s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: reformat
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ApplyOutOfSyncOnly=true
