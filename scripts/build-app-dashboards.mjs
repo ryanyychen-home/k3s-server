@@ -7,6 +7,57 @@ const directory = new URL('../manifests/grafana/', import.meta.url)
 const check = process.argv.includes('--check')
 const apps = [
   {
+    file: 'reformat-app.json', namespace: 'reformat', deployment: 'reformat', containers: 'app', job: 'reformat',
+    service: 'reformat-reformat-80@kubernetes',
+    details: 'Conversions and Temporary Storage',
+    detailsSubtitle: 'Queue-owned processing attempts, shared worker slots, actual managed file bytes, cleanup and server-confirmed transfers. No filenames, job IDs or session labels.',
+    extraHealth: ' * min(reformat_metrics_collection_success{job="reformat"})',
+    extensions: [
+      { title: 'Successful Conversions', subtitle: 'Successful conversion attempts in the selected range. Retries count separately; inspection is excluded.', type: 'stat', unit: 'short', rect: [0, 2, 6, 4], options: { decimals: 0 }, expressions: [
+        ['sum(increase(reformat_job_attempts_total{job="reformat",phase="convert",result="succeeded"}[$__range]))', 'Conversions'],
+      ] },
+      { title: 'Failed Attempts', subtitle: 'Failed inspections/conversions and timed-out conversions in the selected range. Invalid uploads can produce inspection failures.', type: 'stat', unit: 'short', rect: [6, 2, 6, 4], options: { decimals: 0, errors: true }, expressions: [
+        ['sum(increase(reformat_job_attempts_total{job="reformat",result=~"failed|timed_out"}[$__range]))', 'Failed Attempts'],
+      ] },
+      { title: 'Managed Storage Used', subtitle: 'Current actual original, output, preview, metadata, SQLite and download-snapshot file bytes. Not PVC capacity.', type: 'stat', unit: 'bytes', rect: [12, 2, 6, 4], expressions: [
+        ['sum(reformat_storage_bytes{job="reformat"})', 'Managed Storage'],
+      ] },
+      { title: 'Cleanup Age', subtitle: 'Time since the last successful expiration sweep. Empty until a successful sweep; restarts reset this metric.', type: 'stat', unit: 's', rect: [18, 2, 6, 4], expressions: [
+        ['time() - max(reformat_cleanup_last_success_timestamp_seconds{job="reformat"} > 0)', 'Cleanup Age'],
+      ] },
+      { title: 'Job Queue', subtitle: 'Current unexpired queued/running jobs by phase and status. Retained completed jobs and pending estimates are excluded.', type: 'timeseries', unit: 'short', rect: [0, 6, 12, 7], options: { decimals: 0 }, expressions: [
+        ['sum by (phase, status) (reformat_jobs{job="reformat",status=~"queued|running"})', '{{phase}} · {{status}}'],
+      ] },
+      { title: 'Shared Worker Slots', subtitle: 'Claimed child-process slots include inspection, conversion, estimates and preview repair. Pending estimates use the same bounded concurrency.', type: 'timeseries', unit: 'short', rect: [12, 6, 12, 7], options: { decimals: 0 }, expressions: [
+        ['sum(reformat_workers_active{job="reformat"})', 'Active Slots'],
+        ['sum(reformat_worker_capacity{job="reformat"})', 'Capacity'],
+        ['sum(reformat_estimates_pending{job="reformat"})', 'Pending Estimates'],
+      ] },
+      { title: 'Processing Attempts', subtitle: 'Completed attempts per minute by phase and outcome. A file normally has both inspection and conversion; these are not unique files or users.', type: 'timeseries', unit: 'short', rect: [0, 13, 12, 7], expressions: [
+        ['60 * sum by (phase, result) (rate(reformat_job_attempts_total{job="reformat"}[$__rate_interval]))', '{{phase}} · {{result}}'],
+      ] },
+      { title: 'Conversion Duration', subtitle: 'Successful supervised conversion wall time, excluding queue wait, grouped by operation. No estimate or preview-repair timing.', type: 'timeseries', unit: 's', rect: [12, 13, 12, 7], expressions: [
+        ['histogram_quantile(0.50, sum by (le, operation) (rate(reformat_job_duration_seconds_bucket{job="reformat",phase="convert",result="succeeded"}[$__rate_interval])))', '{{operation}} · P50'],
+        ['histogram_quantile(0.95, sum by (le, operation) (rate(reformat_job_duration_seconds_bucket{job="reformat",phase="convert",result="succeeded"}[$__rate_interval])))', '{{operation}} · P95'],
+      ] },
+      { title: 'Current Storage Breakdown', subtitle: 'Actual managed file bytes by category at scrape time. Includes retained files awaiting expiration; no upload names are exported.', type: 'stat', unit: 'bytes', rect: [0, 20, 12, 5], options: { viz: { textMode: 'value_and_name' } }, expressions: [
+        ['sum by (kind) (reformat_storage_bytes{job="reformat"})', '{{kind}}'],
+      ] },
+      { title: 'Data Filesystem Headroom', subtitle: 'Free space on the shared filesystem versus the configured admission reserve. This is not a dedicated per-app disk quota.', type: 'stat', unit: 'bytes', rect: [12, 20, 12, 5], options: { viz: { textMode: 'value_and_name' } }, expressions: [
+        ['min(reformat_storage_free_bytes{job="reformat"})', 'Filesystem Free'],
+        ['max(reformat_storage_reserve_bytes{job="reformat"})', 'Minimum Reserve'],
+      ] },
+      { title: 'Download Transfers', subtitle: 'Snapshot transfers per minute by kind and outcome. Completion means final server send, not proof of saving on the user device.', type: 'timeseries', unit: 'short', rect: [0, 25, 12, 7], expressions: [
+        ['60 * sum by (kind, result) (rate(reformat_downloads_total{job="reformat"}[$__rate_interval]))', '{{kind}} · {{result}}'],
+      ] },
+      { title: 'Accepted File Throughput', subtitle: 'Accepted upload bytes and fully completed download-snapshot bytes per second. Rejected/partial uploads and interrupted-download bytes are excluded.', type: 'timeseries', unit: 'Bps', rect: [12, 25, 12, 7], expressions: [
+        ['sum(rate(reformat_upload_bytes_total{job="reformat"}[$__rate_interval]))', 'Accepted Uploads'],
+        ['sum(rate(reformat_download_bytes_total{job="reformat"}[$__rate_interval]))', 'Completed Downloads'],
+      ] },
+    ],
+  },
+
+  {
     file: 'card-wallet-app.json', namespace: 'card-wallet', deployment: 'card-wallet', containers: 'web', job: 'card-wallet',
     service: 'card-wallet-card-wallet-80@kubernetes',
     details: 'Django and Scheduled Maintenance',
@@ -84,6 +135,7 @@ function panel(id, title, subtitle, type, expressions = [], unit = 'short', opti
   } : {
     reduceOptions: { calcs: ['last'], fields: '', values: false }, colorMode: 'value', graphMode: 'none', justifyMode: 'center', textMode: 'value', orientation: 'auto',
   }
+  Object.assign(vizOptions, options.viz ?? {})
   return { kind: 'Panel', spec: {
     id, title, subtitle, description: subtitle, links: [], transparent: text,
     data: { kind: 'QueryGroup', spec: { queries: queries(expressions, !series), transformations: [], queryOptions: {} } },
@@ -97,6 +149,7 @@ for (const app of apps) {
   const dashboard = JSON.parse(before)
   const original = Object.values(dashboard.spec.elements)
   const extensions = app.extensions.map(extension => {
+    if (extension.expressions) return { extension, value: panel(0, extension.title, extension.subtitle, extension.type, extension.expressions, extension.unit, extension.options) }
     const matches = original.filter(value => value.spec.title === extension.title || extension.aliases?.includes(value.spec.title))
     // On initial migration, Mahjong's old API HTTP-errors panel shares a name
     // with the new common origin HTTP-errors panel. Prefer its API metric.
@@ -164,7 +217,10 @@ for (const app of apps) {
   Object.assign(dashboard.spec, {
     elements, layout: { kind: 'GridLayout', spec: { items } },
     description: `Shared app dashboard: internal availability, origin traffic/errors/latency/bandwidth, memory, CPU and restarts. ${app.detailsSubtitle} Origin metrics exclude edge/browser cache hits and do not count users or sessions.`,
-    links: dashboard.spec.links.map(link => ({ ...link, keepTime: true })),
+    links: [...dashboard.spec.links.filter(link => link.url !== '/d/reformat-app'), {
+      title: 're.fmt', type: 'link', icon: '', tooltip: '', url: '/d/reformat-app',
+      tags: [], asDropdown: false, targetBlank: false, includeVars: false, keepTime: true,
+    }].map(link => ({ ...link, keepTime: true })),
     timeSettings: { ...dashboard.spec.timeSettings, from: 'now-6h', to: 'now', autoRefresh: '1m' },
   })
   for (const [index, item] of items.entries()) {

@@ -134,6 +134,12 @@ spec:
                 sample_limit: 2000
                 static_configs:
                   - targets: [mahjong-tracker-metrics.mahjong-tracker.svc.cluster.local:9091]
+              - job_name: reformat
+                sample_limit: 2000
+                scrape_interval: 60s
+                scrape_timeout: 10s
+                static_configs:
+                  - targets: [reformat-metrics.reformat.svc.cluster.local:9091]
               - job_name: poker-gto-trainer
                 sample_limit: 2000
                 static_configs:

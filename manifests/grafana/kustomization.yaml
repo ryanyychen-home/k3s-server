@@ -10,5 +10,6 @@ configMapGenerator:
       - mahjong-app.json
       - poker-app.json
       - card-wallet-app.json
+      - reformat-app.json
 generatorOptions:
   disableNameSuffixHash: true

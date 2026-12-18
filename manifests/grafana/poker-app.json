@@ -1854,6 +1854,18 @@
         "targetBlank": false,
         "includeVars": false,
         "keepTime": true
+      },
+      {
+        "title": "re.fmt",
+        "type": "link",
+        "icon": "",
+        "tooltip": "",
+        "url": "/d/reformat-app",
+        "tags": [],
+        "asDropdown": false,
+        "targetBlank": false,
+        "includeVars": false,
+        "keepTime": true
       }
     ],
     "liveNow": false,

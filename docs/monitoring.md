@@ -81,6 +81,18 @@ Secret before restoring Prometheus on a new cluster. The Django signing key and
 account credentials are not copied. Card Wallet explicitly allows its internal
 Service DNS name so this scrape does not depend on the public ingress.
 
+re.fmt exports queue-owned inspection/conversion attempts, duration histograms,
+accepted upload bytes, completed/interrupted download snapshots, expiration cleanup
+freshness/errors, shared worker capacity and actual temporary storage bytes. Its dedicated
+`reformat-metrics.reformat.svc.cluster.local:9091/metrics` endpoint is scraped every
+60 seconds with a 2,000-sample limit. No sidecar is needed. The public app listener has no
+metrics route, and its NetworkPolicy allows only the pinned Prometheus server pod labels
+in `monitoring` to reach port 9091; app egress stays denied. Counters reset on app restart.
+No image contents, filenames, job/session IDs, owners or IP addresses are exported.
+Storage is measured from file metadata, including originals, outputs, previews, SQLite/WAL
+and download snapshots, rather than interpreting local-path PVC capacity as app usage.
+A failed SQLite/storage snapshot sets collection health to zero and omits usage gauges.
+
 ## Browser access
 
 ### Grafana dashboards
@@ -89,7 +101,8 @@ Open [VM Overview](https://grafana.uuchen.dev/d/vm-overview) for CPU, RAM,
 root disk usage, network throughput, load average, and disk throughput. This is
 the home dashboard. The [Mahjong Tracker](https://grafana.uuchen.dev/d/mahjong-app)
 and [RangeLab Poker Trainer](https://grafana.uuchen.dev/d/poker-app) dashboards, plus
-[Card Wallet](https://grafana.uuchen.dev/d/card-wallet-app), share
+[Card Wallet](https://grafana.uuchen.dev/d/card-wallet-app) and
+[re.fmt](https://grafana.uuchen.dev/d/reformat-app), share
 the same layout, visual styling, units, six-hour default range and one-minute refresh.
 
 ### Application dashboard standard
@@ -119,6 +132,15 @@ common origin panels. Poker keeps nginx connections and exporter status. Its raw
 nginx request counter includes internal requests and is not used as player traffic.
 Client-side poker hands, decisions and scores are not collected, and connections
 are not active players.
+
+re.fmt adds successful conversions, failed inspection/conversion attempts, cleanup age,
+queue depth, shared worker slots, attempt outcomes, successful conversion duration,
+current storage breakdown, shared-filesystem headroom, transfer outcomes and file throughput.
+A file can have both inspection and conversion attempts, and retries are separate attempts.
+Duration excludes queue waiting, estimates and preview repair; worker slots include those tasks.
+Completed downloads mean final server send, not proof of saving on the client. Upload byte
+metrics exclude rejected/partial streams. The application health panel includes collector health;
+missing telemetry is not converted into a healthy zero. Alert notifications remain disabled.
 
 `scripts/build-app-dashboards.mjs` defines the shared panel titles, sizes, order,
 queries and styling. It retains the app-specific native JSON panels by title.
