@@ -173,7 +173,10 @@ local-path PVC stores users, preferences, and dashboards created in the UI;
 Prometheus retains the actual metrics. The Go memory target is 384 MiB.
 
 The provisioned dashboards use Grafana's v2 resource JSON format so panel titles
-and descriptions can use native visible subtitles. Section headers use empty
+and captions can use native visible subtitles. Visible captions are kept to one short line
+(at most 48 characters); full explanations remain in the info tooltips through each panel
+`description`. `scripts/dashboard-captions.mjs` defines captions for every provisioned dashboard,
+including VM Overview. Section headers use empty
 text panels with native titles/subtitles, not Markdown content. All titles use
 title capitalization. VM storage shows used GB, total filesystem capacity GB,
 and percentage used together, plus historical disk usage. GB means decimal GB.

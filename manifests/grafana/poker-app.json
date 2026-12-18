@@ -39,7 +39,7 @@
         "spec": {
           "id": 100,
           "title": "Application Health",
-          "subtitle": "Internal availability and origin requests. Traffic is not a count of users or application sessions.",
+          "subtitle": "Availability and origin traffic",
           "description": "Internal availability and origin requests. Traffic is not a count of users or application sessions.",
           "links": [],
           "transparent": true,
@@ -73,7 +73,7 @@
         "spec": {
           "id": 1,
           "title": "Application Status",
-          "subtitle": "Deployment ready and app metrics reachable; this is internal health, not external uptime.",
+          "subtitle": "Internal app health",
           "description": "Deployment ready and app metrics reachable; this is internal health, not external uptime.",
           "links": [],
           "transparent": false,
@@ -176,7 +176,7 @@
         "spec": {
           "id": 2,
           "title": "Origin Requests",
-          "subtitle": "Requests reaching Traefik in the selected range, including assets. Excludes Kubernetes probes and internal scrapes.",
+          "subtitle": "Requests reaching the app",
           "description": "Requests reaching Traefik in the selected range, including assets. Excludes Kubernetes probes and internal scrapes.",
           "links": [],
           "transparent": false,
@@ -252,7 +252,7 @@
         "spec": {
           "id": 3,
           "title": "Server Errors",
-          "subtitle": "HTTP 5xx responses from this app service in the selected time range.",
+          "subtitle": "HTTP 5xx responses",
           "description": "HTTP 5xx responses from this app service in the selected time range.",
           "links": [],
           "transparent": false,
@@ -341,7 +341,7 @@
         "spec": {
           "id": 4,
           "title": "P95 Response Time",
-          "subtitle": "Origin-service latency in the selected range. Empty without observed requests; excludes edge latency and browser rendering.",
+          "subtitle": "95th percentile origin latency",
           "description": "Origin-service latency in the selected range. Empty without observed requests; excludes edge latency and browser rendering.",
           "links": [],
           "transparent": false,
@@ -417,7 +417,7 @@
         "spec": {
           "id": 101,
           "title": "Traffic and Responsiveness",
-          "subtitle": "Comparable Traefik origin metrics: probes, scrapes, Cloudflare cache hits and browser cache hits are excluded.",
+          "subtitle": "Traffic, latency and errors",
           "description": "Comparable Traefik origin metrics: probes, scrapes, Cloudflare cache hits and browser cache hits are excluded.",
           "links": [],
           "transparent": true,
@@ -451,7 +451,7 @@
         "spec": {
           "id": 5,
           "title": "Request Rate",
-          "subtitle": "Origin HTTP requests per minute, including API requests and static files.",
+          "subtitle": "Origin requests per minute",
           "description": "Origin HTTP requests per minute, including API requests and static files.",
           "links": [],
           "transparent": false,
@@ -532,7 +532,7 @@
         "spec": {
           "id": 6,
           "title": "Response Time",
-          "subtitle": "Median and 95th percentile origin latency. Missing traffic is not shown as zero latency.",
+          "subtitle": "Median and P95 origin latency",
           "description": "Median and 95th percentile origin latency. Missing traffic is not shown as zero latency.",
           "links": [],
           "transparent": false,
@@ -634,7 +634,7 @@
         "spec": {
           "id": 7,
           "title": "HTTP Errors",
-          "subtitle": "4xx rejected/missing requests and 5xx server failures per minute at the app origin.",
+          "subtitle": "4xx and 5xx responses per minute",
           "description": "4xx rejected/missing requests and 5xx server failures per minute at the app origin.",
           "links": [],
           "transparent": false,
@@ -736,7 +736,7 @@
         "spec": {
           "id": 8,
           "title": "Origin Bandwidth",
-          "subtitle": "Request and response body bytes per second measured by Traefik, not total VM network traffic.",
+          "subtitle": "Request and response bytes per second",
           "description": "Request and response body bytes per second measured by Traefik, not total VM network traffic.",
           "links": [],
           "transparent": false,
@@ -838,7 +838,7 @@
         "spec": {
           "id": 102,
           "title": "Application Resources",
-          "subtitle": "Working-set memory, configured memory budget, CPU and current pod restarts. Includes app containers and any metrics sidecars.",
+          "subtitle": "Memory, CPU and restarts",
           "description": "Working-set memory, configured memory budget, CPU and current pod restarts. Includes app containers and any metrics sidecars.",
           "links": [],
           "transparent": true,
@@ -872,7 +872,7 @@
         "spec": {
           "id": 9,
           "title": "Memory Usage",
-          "subtitle": "Total app-container working-set memory as a percentage of their configured memory limits.",
+          "subtitle": "Working set versus memory limit",
           "description": "Total app-container working-set memory as a percentage of their configured memory limits.",
           "links": [],
           "transparent": false,
@@ -954,7 +954,7 @@
         "spec": {
           "id": 10,
           "title": "Container CPU",
-          "subtitle": "CPU cores used by each app container. One core equals 1,000 millicores.",
+          "subtitle": "CPU cores used per container",
           "description": "CPU cores used by each app container. One core equals 1,000 millicores.",
           "links": [],
           "transparent": false,
@@ -1035,7 +1035,7 @@
         "spec": {
           "id": 11,
           "title": "Memory Used",
-          "subtitle": "Current total working-set memory for this app, including any metrics sidecars.",
+          "subtitle": "Current container working set",
           "description": "Current total working-set memory for this app, including any metrics sidecars.",
           "links": [],
           "transparent": false,
@@ -1111,7 +1111,7 @@
         "spec": {
           "id": 12,
           "title": "Memory Limit",
-          "subtitle": "Configured total memory limit for the current app containers; this is not reserved or used memory.",
+          "subtitle": "Configured container memory limit",
           "description": "Configured total memory limit for the current app containers; this is not reserved or used memory.",
           "links": [],
           "transparent": false,
@@ -1187,7 +1187,7 @@
         "spec": {
           "id": 13,
           "title": "Current Pod Restarts",
-          "subtitle": "Current pod container restart counters. New deployments create new pods and counters.",
+          "subtitle": "Restarts in current pods",
           "description": "Current pod container restart counters. New deployments create new pods and counters.",
           "links": [],
           "transparent": false,
@@ -1276,7 +1276,7 @@
         "spec": {
           "id": 103,
           "title": "Web Server Details",
-          "subtitle": "nginx-specific connections and status. These are not player or hand counts.",
+          "subtitle": "nginx connections and exporter health",
           "description": "nginx-specific connections and status. These are not player or hand counts.",
           "links": [],
           "transparent": true,
@@ -1310,7 +1310,7 @@
         "spec": {
           "id": 200,
           "title": "NGINX Connections",
-          "subtitle": "Active includes requests serving nginx status. Waiting connections are idle keep-alive connections, not active players.",
+          "subtitle": "Active and idle keep-alive connections",
           "description": "Active includes requests serving nginx status. Waiting connections are idle keep-alive connections, not active players.",
           "links": [],
           "transparent": false,
@@ -1454,7 +1454,7 @@
         "spec": {
           "id": 201,
           "title": "NGINX Scrape Status",
-          "subtitle": "The exporter successfully read the loopback-only nginx status endpoint on its latest Prometheus scrape.",
+          "subtitle": "Exporter connection to nginx",
           "description": "The exporter successfully read the loopback-only nginx status endpoint on its latest Prometheus scrape.",
           "links": [],
           "transparent": false,

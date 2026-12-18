@@ -1,5 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
+import { applyConciseCaptions } from './dashboard-captions.mjs'
 
 // Shared app panels are generated here. Native app-specific panels stay editable
 // in each dashboard JSON and are retained by title when rebuilding the baseline.
@@ -209,8 +210,8 @@ for (const app of apps) {
   for (const [index, { extension, value }] of extensions.entries()) {
     value.spec.id = 200 + index
     value.spec.title = extension.title
-    if (extension.title === 'API Errors') value.spec.subtitle = 'API-only errors per minute, excluding health probes and static files. Origin HTTP errors above use the common Traefik scope.'
-    value.spec.description = value.spec.subtitle
+    if (extension.title === 'API Errors') value.spec.description = 'API-only errors per minute, excluding health probes and static files. Origin HTTP errors above use the common Traefik scope.'
+    value.spec.description ||= value.spec.subtitle
     const [x, y, width, height] = extension.rect
     place(value, [x, y + 35, width, height])
   }
@@ -231,8 +232,21 @@ for (const app of apps) {
       assert.ok(!(a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height), `Overlapping panels: ${app.file} / ${a.element.name} / ${b.element.name}`)
     }
   }
+  applyConciseCaptions(dashboard)
   const after = JSON.stringify(dashboard, null, 2) + '\n'
   if (check && after !== before) throw new Error(`Dashboard baseline is out of date: ${app.file}`)
   if (!check) await writeFile(path, after)
   console.log(`${check ? 'Checked' : 'Built'} ${app.file}: 16 shared panels and ${extensions.length + 1} app-specific panels`)
+}
+
+// VM Overview keeps its infrastructure layout while sharing caption conventions.
+{
+  const path = new URL('vm-overview.json', directory)
+  const before = await readFile(path, 'utf8')
+  const dashboard = JSON.parse(before)
+  applyConciseCaptions(dashboard)
+  const after = JSON.stringify(dashboard, null, 2) + '\n'
+  if (check && after !== before) throw new Error('Dashboard captions are out of date: vm-overview.json')
+  if (!check) await writeFile(path, after)
+  console.log(`${check ? 'Checked' : 'Built'} vm-overview.json: concise captions`)
 }

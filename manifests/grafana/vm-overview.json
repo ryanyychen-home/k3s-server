@@ -39,8 +39,8 @@
         "spec": {
           "id": 10,
           "title": "Current Utilization",
-          "subtitle": "CPU: average usage across all cores over the last 5 minutes. RAM: used memory, allowing for reclaimable cache. Refreshes every minute.",
-          "description": "",
+          "subtitle": "Current VM CPU and memory",
+          "description": "CPU: average usage across all cores over the last 5 minutes. RAM: used memory, allowing for reclaimable cache. Refreshes every minute.",
           "links": [],
           "transparent": true,
           "data": {
@@ -73,8 +73,8 @@
         "spec": {
           "id": 11,
           "title": "CPU Usage",
-          "subtitle": "CPU utilization across all VM cores.",
-          "description": "",
+          "subtitle": "Average across all VM cores",
+          "description": "CPU utilization across all VM cores.",
           "links": [],
           "transparent": false,
           "data": {
@@ -178,8 +178,8 @@
         "spec": {
           "id": 12,
           "title": "RAM Usage",
-          "subtitle": "Uses MemAvailable, so reclaimable filesystem cache is not treated as unavailable memory.",
-          "description": "",
+          "subtitle": "Memory used, excluding reclaimable cache",
+          "description": "Uses MemAvailable, so reclaimable filesystem cache is not treated as unavailable memory.",
           "links": [],
           "transparent": false,
           "data": {
@@ -283,8 +283,8 @@
         "spec": {
           "id": 13,
           "title": "CPU & RAM History",
-          "subtitle": "Usage over the selected time range. Hover over a chart to inspect a specific moment.",
-          "description": "",
+          "subtitle": "CPU and memory over time",
+          "description": "Usage over the selected time range. Hover over a chart to inspect a specific moment.",
           "links": [],
           "transparent": true,
           "data": {
@@ -317,8 +317,8 @@
         "spec": {
           "id": 1,
           "title": "CPU Usage History",
-          "subtitle": "CPU utilization across all VM cores.",
-          "description": "",
+          "subtitle": "CPU utilization over time",
+          "description": "CPU utilization across all VM cores.",
           "links": [],
           "transparent": false,
           "data": {
@@ -405,8 +405,8 @@
         "spec": {
           "id": 2,
           "title": "RAM Usage History",
-          "subtitle": "Uses MemAvailable, so reclaimable filesystem cache is not treated as unavailable memory.",
-          "description": "",
+          "subtitle": "Memory utilization over time",
+          "description": "Uses MemAvailable, so reclaimable filesystem cache is not treated as unavailable memory.",
           "links": [],
           "transparent": false,
           "data": {
@@ -493,8 +493,8 @@
         "spec": {
           "id": 14,
           "title": "Storage & Network",
-          "subtitle": "Root filesystem capacity and external network throughput. Kubernetes virtual interfaces are excluded.",
-          "description": "",
+          "subtitle": "Root disk and external network traffic",
+          "description": "Root filesystem capacity and external network throughput. Kubernetes virtual interfaces are excluded.",
           "links": [],
           "transparent": true,
           "data": {
@@ -527,8 +527,8 @@
         "spec": {
           "id": 3,
           "title": "Root Disk Usage",
-          "subtitle": "Allocated space as a percentage of the main VM filesystem capacity.",
-          "description": "",
+          "subtitle": "Main filesystem utilization",
+          "description": "Allocated space as a percentage of the main VM filesystem capacity.",
           "links": [],
           "transparent": false,
           "data": {
@@ -615,8 +615,8 @@
         "spec": {
           "id": 4,
           "title": "Network Throughput",
-          "subtitle": "Excludes loopback and virtual Kubernetes interfaces to avoid counting traffic repeatedly.",
-          "description": "",
+          "subtitle": "External interface traffic",
+          "description": "Excludes loopback and virtual Kubernetes interfaces to avoid counting traffic repeatedly.",
           "links": [],
           "transparent": false,
           "data": {
@@ -722,8 +722,8 @@
         "spec": {
           "id": 15,
           "title": "System Load & Disk Activity",
-          "subtitle": "Compare load with available CPU cores, and inspect disk read and write throughput.",
-          "description": "",
+          "subtitle": "Load, CPU capacity and disk activity",
+          "description": "Compare load with available CPU cores, and inspect disk read and write throughput.",
           "links": [],
           "transparent": true,
           "data": {
@@ -756,8 +756,8 @@
         "spec": {
           "id": 5,
           "title": "Load Average and CPU Capacity",
-          "subtitle": "Sustained load above the number of CPU cores can indicate contention.",
-          "description": "",
+          "subtitle": "System load versus available cores",
+          "description": "Sustained load above the number of CPU cores can indicate contention.",
           "links": [],
           "transparent": false,
           "data": {
@@ -883,8 +883,8 @@
         "spec": {
           "id": 6,
           "title": "Disk Throughput",
-          "subtitle": "Disk device throughput; excludes loop, RAM, optical, and device-mapper devices.",
-          "description": "",
+          "subtitle": "Disk reads and writes per second",
+          "description": "Disk device throughput; excludes loop, RAM, optical, and device-mapper devices.",
           "links": [],
           "transparent": false,
           "data": {
@@ -990,8 +990,8 @@
         "spec": {
           "id": 20,
           "title": "Storage Used",
-          "subtitle": "Main disk usage, including apps, backups, and the OS.",
-          "description": "",
+          "subtitle": "Current main disk usage",
+          "description": "Main disk usage, including apps, backups, and the OS.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1061,8 +1061,8 @@
         "spec": {
           "id": 21,
           "title": "Total Storage Capacity",
-          "subtitle": "Total main disk capacity, in GB.",
-          "description": "",
+          "subtitle": "Main disk capacity in GB",
+          "description": "Total main disk capacity, in GB.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1132,8 +1132,8 @@
         "spec": {
           "id": 22,
           "title": "Storage Used (%)",
-          "subtitle": "Used space as a percentage of total capacity.",
-          "description": "",
+          "subtitle": "Used space versus total capacity",
+          "description": "Used space as a percentage of total capacity.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
