@@ -29,8 +29,10 @@ connects to the Kubernetes API to install Argo CD and its GitOps roots. See the
 
 ## Deploy an application
 
-1. Put Kubernetes manifests in the application's own repository. The workload
-   owns its Deployment, Service, Ingress, storage, and image digest.
+1. Put Kubernetes manifests in a top-level `k8s/` directory in the application's
+   own repository, with one `k8s/kustomization.yaml`. Point Argo CD and CI directly
+   at `k8s`; do not add a forwarding Kustomization at the repository root. The
+   workload owns its Deployment, Service, Ingress, storage, and image digest.
 2. Copy [`templates/application.yaml.example`](templates/application.yaml.example)
    to `apps/<app-name>.yaml`.
 3. Set the Application name, repository URL, manifest path, and destination

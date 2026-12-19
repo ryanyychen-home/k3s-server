@@ -8,7 +8,7 @@ spec:
   source:
     repoURL: https://github.com/ryanyychen-home/mahjong-tracker.git
     targetRevision: main
-    path: .
+    path: k8s
   destination:
     server: https://kubernetes.default.svc
     namespace: mahjong-tracker
